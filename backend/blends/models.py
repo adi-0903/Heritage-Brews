@@ -36,12 +36,19 @@ class CustomBlend(models.Model):
 
     def save(self, *args, **kwargs):
         # Auto-calculate intensity label from spice levels
-        if self.spice_levels:
-            avg = sum(self.spice_levels.values()) / len(self.spice_levels)
-            if avg > 70:
-                self.intensity_label = 'Bold'
-            elif avg > 40:
-                self.intensity_label = 'Aromatic'
-            else:
-                self.intensity_label = 'Mild'
+        if isinstance(self.spice_levels, dict) and self.spice_levels:
+            numeric_values = []
+            for val in self.spice_levels.values():
+                try:
+                    numeric_values.append(float(val))
+                except (TypeError, ValueError):
+                    continue
+            if numeric_values:
+                avg = sum(numeric_values) / len(numeric_values)
+                if avg > 70:
+                    self.intensity_label = 'Bold'
+                elif avg > 40:
+                    self.intensity_label = 'Aromatic'
+                else:
+                    self.intensity_label = 'Mild'
         super().save(*args, **kwargs)

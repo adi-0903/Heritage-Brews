@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
+from django.db.models import Sum
 from memberships.serializers import MembershipTierSerializer
 from .models import UserProfile
 
@@ -29,13 +30,13 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             'id', 'username', 'email', 'first_name', 'last_name', 'is_staff',
-            'profile', 'tokens', 'loyalty_tier', 'loyalty_tier_display', 'next_tier_tokens'
+            'profile', 'tokens', 'loyalty_tier', 'loyalty_tier_display', 'next_tier_tokens',
         ]
         read_only_fields = ['id', 'tokens', 'loyalty_tier', 'loyalty_tier_display', 'next_tier_tokens', 'is_staff']
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True)
+    password = serializers.CharField(write_only=True, validators=[validate_password])
     password2 = serializers.CharField(write_only=True)
     phone = serializers.CharField(write_only=True, required=False, default='')
     email = serializers.EmailField(required=True)
@@ -46,24 +47,24 @@ class RegisterSerializer(serializers.ModelSerializer):
         model = User
         fields = ['username', 'email', 'first_name', 'last_name', 'password', 'password2', 'phone']
 
+    def validate_email(self, value):
+        normalized = value.strip().lower()
+        if User.objects.filter(email__iexact=normalized).exists():
+            raise serializers.ValidationError('A patron with this email address already exists in the registry.')
+        return normalized
+
     def validate(self, attrs):
         if attrs['password'] != attrs['password2']:
             raise serializers.ValidationError({'password': 'Passwords do not match.'})
-        
-        email = attrs.get('email')
-        if email and User.objects.filter(email=email).exists():
-            raise serializers.ValidationError({'email': 'A patron with this email address already exists in the registry.'})
-            
         return attrs
 
     def create(self, validated_data):
         phone = validated_data.pop('phone', '')
         validated_data.pop('password2')
         user = User.objects.create_user(**validated_data)
-        # Update the auto-created profile with phone
         if phone:
             user.profile.phone = phone
-            user.profile.save()
+            user.profile.save(update_fields=['phone'])
         return user
 
 
@@ -80,8 +81,8 @@ class ChangePasswordSerializer(serializers.Serializer):
 
 class ProfileUpdateSerializer(serializers.ModelSerializer):
     """Allows updating both User fields and Profile fields together."""
-    first_name = serializers.CharField(source='user.first_name', required=False)
-    last_name = serializers.CharField(source='user.last_name', required=False)
+    first_name = serializers.CharField(source='user.first_name', required=False, allow_blank=True)
+    last_name = serializers.CharField(source='user.last_name', required=False, allow_blank=True)
     email = serializers.EmailField(source='user.email', required=False)
 
     class Meta:
@@ -92,43 +93,46 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
         ]
 
     def validate_email(self, value):
-        """Check if the new email is already taken by another user."""
+        normalized = value.strip().lower()
         user = self.instance.user
-        if User.objects.filter(email=value).exclude(pk=user.pk).exists():
+        if User.objects.filter(email__iexact=normalized).exclude(pk=user.pk).exists():
             raise serializers.ValidationError('This email address is already linked to another royal account.')
-        return value
+        return normalized
 
     def update(self, instance, validated_data):
         user_data = validated_data.pop('user', {})
         user = instance.user
-
-        # Update User fields
         for attr, value in user_data.items():
             setattr(user, attr, value)
-        user.save()
-
-        # Update Profile fields
+        if user_data:
+            user.save()
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         instance.save()
-
         return instance
+
 
 class GoogleLoginSerializer(serializers.Serializer):
     credential = serializers.CharField(required=False, allow_null=True)
+    access_token = serializers.CharField(required=False, allow_null=True)
+
 
 class AdminUserSerializer(serializers.ModelSerializer):
-    order_count = serializers.IntegerField(source='orders.count', read_only=True)
+    order_count = serializers.SerializerMethodField()
     total_spent = serializers.SerializerMethodField()
-    date_joined = serializers.DateTimeField(format="%d %B %Y", read_only=True)
+    date_joined = serializers.DateTimeField(format='%d %B %Y', read_only=True)
 
     class Meta:
         model = User
         fields = [
-            'id', 'username', 'email', 'first_name', 'last_name', 
-            'order_count', 'total_spent', 'date_joined'
+            'id', 'username', 'email', 'first_name', 'last_name',
+            'order_count', 'total_spent', 'date_joined',
         ]
 
+    def get_order_count(self, obj):
+        return getattr(obj, 'annotated_order_count', None) if hasattr(obj, 'annotated_order_count') else obj.orders.count()
+
     def get_total_spent(self, obj):
-        from django.db.models import Sum
-        return obj.orders.filter(payment_status='paid').aggregate(total=Sum('total'))['total'] or 0
+        if hasattr(obj, 'annotated_total_spent'):
+            return obj.annotated_total_spent or 0
+        return obj.orders.filter(payment_status='paid').exclude(status='cancelled').aggregate(total=Sum('total'))['total'] or 0

@@ -13,11 +13,11 @@ echo [2/4] Installing dependencies...
 pip install -r requirements.txt
 
 echo [3/4] Running migrations...
-python manage.py makemigrations accounts catalog orders reservations blends rewards content
+set DEBUG=True
 python manage.py migrate
 
 echo [4/4] Seeding database...
-python manage.py seed_catalog
+python manage.py seed_data
 
 echo.
 echo ==========================================

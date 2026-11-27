@@ -21,8 +21,8 @@ class BlogPost(models.Model):
     cover_image_url = models.URLField(blank=True, default='')
     author_name = models.CharField(max_length=100, default='Heritage Brews Editorial')
     read_time = models.PositiveIntegerField(default=5)  # minutes
-    is_featured = models.BooleanField(default=False)
-    is_published = models.BooleanField(default=True)
+    is_featured = models.BooleanField(default=False, db_index=True)
+    is_published = models.BooleanField(default=True, db_index=True)
     published_at = models.DateTimeField(auto_now_add=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -32,7 +32,14 @@ class BlogPost(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.title)
+            base_slug = slugify(self.title) or 'heritage-story'
+            slug = base_slug[:340]
+            counter = 1
+            while BlogPost.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                suffix = f"-{counter}"
+                slug = f"{base_slug[:350 - len(suffix)]}{suffix}"
+                counter += 1
+            self.slug = slug
         super().save(*args, **kwargs)
 
     def __str__(self):

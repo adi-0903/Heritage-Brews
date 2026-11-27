@@ -121,6 +121,7 @@ class GoogleLoginViewTest(APITestCase):
         # Configure mock for successful token verification (new user)
         mock_verify.return_value = {
             'email': 'newpatron@gmail.com',
+            'email_verified': True,
             'given_name': 'Naya',
             'family_name': 'Patron'
         }
@@ -158,6 +159,7 @@ class GoogleLoginViewTest(APITestCase):
 
         mock_verify.return_value = {
             'email': 'existingpatron@gmail.com',
+            'email_verified': True,
             'given_name': 'Purana',
             'family_name': 'Patron'
         }
@@ -181,6 +183,7 @@ class GoogleLoginViewTest(APITestCase):
         mock_response.ok = True
         mock_response.json.return_value = {
             'email': 'accesstokenpatron@gmail.com',
+            'email_verified': True,
             'given_name': 'Access',
             'family_name': 'Token'
         }
@@ -205,3 +208,40 @@ class GoogleLoginViewTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('error', response.data)
         self.assertIn('Google authentication failed', response.data['error'])
+
+    @patch('accounts.views.id_token.verify_oauth2_token')
+    def test_google_login_rejects_unverified_email(self, mock_verify):
+        mock_verify.return_value = {
+            'email': 'unverified@gmail.com',
+            'email_verified': False,
+            'given_name': 'Unverified',
+        }
+        response = self.client.post(self.url, {'credential': 'mock-token'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('Verified Google email', response.data['error'])
+
+
+class ProfileUpdateAndStatsTests(APITestCase):
+    def test_profile_update_allows_blank_first_and_last_name(self):
+        user = User.objects.create_user(
+            username='blanknamepatron',
+            email='blankname@heritagebrews.in',
+            password='StrongPassword123!',
+        )
+        self.client.force_authenticate(user=user)
+        res = self.client.put(
+            reverse('auth-profile'),
+            {
+                'first_name': '',
+                'last_name': '',
+                'email': 'blankname@heritagebrews.in',
+                'phone': '9876543210',
+                'default_address': 'Civil Lines',
+                'default_city': 'Jaipur',
+                'default_pincode': '302001',
+            },
+            format='json',
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        user.profile.refresh_from_db()
+        self.assertEqual(user.profile.phone, '9876543210')

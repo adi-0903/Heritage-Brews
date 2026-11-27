@@ -1,3 +1,4 @@
+from django.db import IntegrityError
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -48,15 +49,31 @@ class NewsletterSubscribeView(generics.CreateAPIView):
     permission_classes = [AllowAny]
 
     def create(self, request, *args, **kwargs):
-        email = request.data.get('email', '').lower().strip()
-        if NewsletterSubscriber.objects.filter(email=email).exists():
+        raw_email = request.data.get('email', '')
+        email = raw_email.lower().strip() if isinstance(raw_email, str) else ''
+        serializer = self.get_serializer(data={'email': email})
+        if email:
+            existing = NewsletterSubscriber.objects.filter(email=email).first()
+            if existing:
+                if not existing.is_active:
+                    existing.is_active = True
+                    existing.save(update_fields=['is_active'])
+                    return Response(
+                        {'message': 'Welcome back to the Heritage Brews newsletter!'},
+                        status=status.HTTP_200_OK,
+                    )
+                return Response(
+                    {'message': 'You are already subscribed to our newsletter!'},
+                    status=status.HTTP_200_OK,
+                )
+        serializer.is_valid(raise_exception=True)
+        try:
+            serializer.save()
+        except IntegrityError:
             return Response(
                 {'message': 'You are already subscribed to our newsletter!'},
                 status=status.HTTP_200_OK,
             )
-        serializer = self.get_serializer(data={'email': email})
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
         return Response(
             {'message': 'Welcome to the Heritage Brews family! 🍵'},
             status=status.HTTP_201_CREATED,

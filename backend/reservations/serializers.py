@@ -23,6 +23,6 @@ class ReservationCreateSerializer(serializers.ModelSerializer):
 
     def validate_date(self, value):
         from django.utils import timezone
-        if value < timezone.now().date():
+        if value < timezone.localdate():
             raise serializers.ValidationError('Reservation date cannot be in the past.')
         return value

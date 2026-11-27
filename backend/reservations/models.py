@@ -43,13 +43,13 @@ class Reservation(models.Model):
     phone = models.CharField(max_length=15)
 
     scope = models.CharField(max_length=20, choices=SCOPE_CHOICES)
-    date = models.DateField()
+    date = models.DateField(db_index=True)
     time_or_duration = models.CharField(max_length=100)
     guests = models.CharField(max_length=10, choices=GUEST_CHOICES)
     occasion = models.CharField(max_length=20, choices=OCCASION_CHOICES)
     special_instructions = models.TextField(blank=True, default='')
 
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', db_index=True)
     confirmation_code = models.CharField(max_length=12, unique=True, editable=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -65,10 +65,16 @@ class Reservation(models.Model):
 
     def _generate_code(self):
         """Generate a unique archive-style code like HB1263."""
-        while True:
-            # Generate prefix 'HB' followed by 4-6 random digits
+        for _ in range(100):
             digits = ''.join(random.choices(string.digits, k=4))
             code = f"HB{digits}"
+            if not Reservation.objects.filter(confirmation_code=code).exists():
+                return code
+
+        alphabet = string.ascii_uppercase + string.digits
+        while True:
+            suffix = ''.join(random.choices(alphabet, k=6))
+            code = f"HB{suffix}"
             if not Reservation.objects.filter(confirmation_code=code).exists():
                 return code
 

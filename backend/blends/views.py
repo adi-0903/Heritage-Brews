@@ -1,5 +1,6 @@
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.response import Response
 from .models import SpiceOption, CustomBlend
 from .serializers import SpiceOptionSerializer, CustomBlendSerializer, CreateBlendSerializer
 
@@ -20,6 +21,12 @@ class CustomBlendCreateView(generics.CreateAPIView):
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        return Response(CustomBlendSerializer(serializer.instance).data, status=status.HTTP_201_CREATED)
+
 
 class CustomBlendListView(generics.ListAPIView):
     """GET /api/blends/ — List user's saved blends."""
@@ -27,7 +34,7 @@ class CustomBlendListView(generics.ListAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return CustomBlend.objects.filter(user=self.request.user)
+        return CustomBlend.objects.select_related('user').filter(user=self.request.user)
 
 
 class CommunityBlendListView(generics.ListAPIView):

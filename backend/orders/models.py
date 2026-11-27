@@ -15,8 +15,9 @@ class Cart(models.Model):
 
     def __str__(self):
         if self.user:
-            return f"Cart of {self.user.username}"
-        return f"Guest Cart ({self.session_key[:8]}...)"
+            return f'Cart of {self.user.username}'
+        key_preview = (self.session_key or 'anon')[:8]
+        return f'Guest Cart ({key_preview}...)'
 
     @property
     def total_items(self):
@@ -38,7 +39,7 @@ class CartItem(models.Model):
         unique_together = ['cart', 'product']
 
     def __str__(self):
-        return f"{self.quantity}x {self.product.name}"
+        return f'{self.quantity}x {self.product.name}'
 
     @property
     def line_total(self):
@@ -76,7 +77,6 @@ class Order(models.Model):
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='orders')
     order_number = models.CharField(max_length=20, unique=True, editable=False)
 
-    # Delivery Info (snapshot at order time)
     patron_name = models.CharField(max_length=200)
     phone = models.CharField(max_length=15)
     address = models.TextField()
@@ -84,25 +84,22 @@ class Order(models.Model):
     pincode = models.CharField(max_length=10)
     special_instructions = models.TextField(blank=True, default='')
 
-    # Pricing
     subtotal = models.DecimalField(max_digits=10, decimal_places=2)
     delivery_fee = models.DecimalField(max_digits=6, decimal_places=2, default=50.00)
     discount = models.DecimalField(max_digits=8, decimal_places=2, default=0.00)
     total = models.DecimalField(max_digits=10, decimal_places=2)
 
-    # Payment
     payment_method = models.CharField(max_length=20, choices=PAYMENT_CHOICES)
-    payment_status = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default='pending')
-    payment_id = models.CharField(max_length=100, blank=True, default='')  # Razorpay/Stripe ID
+    payment_status = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default='pending', db_index=True)
+    payment_id = models.CharField(max_length=100, blank=True, default='')
 
-    # Status
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='placed')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='placed', db_index=True)
 
-    # Rewards
     tokens_earned = models.PositiveIntegerField(default=0)
     tokens_redeemed = models.PositiveIntegerField(default=0)
+    inventory_restored = models.BooleanField(default=False)
 
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -114,27 +111,29 @@ class Order(models.Model):
         super().save(*args, **kwargs)
 
     def _generate_order_number(self):
-        """Generate a unique order number like HB-2026-A3F2."""
         short_uuid = uuid.uuid4().hex[:6].upper()
         from django.utils import timezone
         year = timezone.now().year
-        return f"HB-{year}-{short_uuid}"
+        return f'HB-{year}-{short_uuid}'
 
     def __str__(self):
-        return f"Order {self.order_number} — ₹{self.total}"
+        return f'Order {self.order_number} — ₹{self.total}'
 
 
 class OrderItem(models.Model):
     """Snapshot of a product at order time (prices are frozen)."""
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
     product = models.ForeignKey('catalog.Product', on_delete=models.SET_NULL, null=True, blank=True)
+    gift_hamper = models.ForeignKey('catalog.GiftHamper', on_delete=models.SET_NULL, null=True, blank=True)
+    sommelier_curation = models.ForeignKey('catalog.SommelierCuration', on_delete=models.SET_NULL, null=True, blank=True)
     membership_tier = models.ForeignKey('memberships.MembershipTier', on_delete=models.SET_NULL, null=True, blank=True)
     product_name = models.CharField(max_length=200)
     product_price = models.DecimalField(max_digits=8, decimal_places=2)
     quantity = models.PositiveIntegerField()
+    spice_levels = models.JSONField(default=dict, blank=True)
 
     def __str__(self):
-        return f"{self.quantity}x {self.product_name}"
+        return f'{self.quantity}x {self.product_name}'
 
     @property
     def line_total(self):

@@ -2,7 +2,9 @@ from rest_framework import generics, status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
-from django.db.models import Sum, Q
+from django.db import transaction
+from django.db.models import Sum, F
+from accounts.models import UserProfile
 from .models import RewardTier, TokenTransaction
 from .serializers import RewardTierSerializer, TokenTransactionSerializer
 
@@ -19,7 +21,7 @@ class RewardTierListView(generics.ListAPIView):
 @permission_classes([IsAuthenticated])
 def rewards_dashboard(request):
     """GET /api/rewards/dashboard/ — User's complete rewards dashboard."""
-    profile = request.user.profile
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
     transactions = TokenTransaction.objects.filter(user=request.user)
 
     total_earned = transactions.filter(amount__gt=0).aggregate(total=Sum('amount'))['total'] or 0
@@ -63,25 +65,25 @@ def redeem_tokens(request):
     if tokens_to_redeem < 100:
         return Response({'error': 'Minimum 100 tokens required for redemption.'}, status=status.HTTP_400_BAD_REQUEST)
 
-    profile = request.user.profile
-    if profile.tea_tokens < tokens_to_redeem:
-        return Response({'error': 'Insufficient tokens.'}, status=status.HTTP_400_BAD_REQUEST)
-
-    # Debit tokens
+    # Debit tokens atomically and avoid demoting earned loyalty tier on spend
     discount = (tokens_to_redeem // 100) * 50  # ₹50 per 100 tokens
     actual_tokens = (tokens_to_redeem // 100) * 100  # Round down to nearest 100
 
-    profile.tea_tokens -= actual_tokens
-    profile.save(update_fields=['tea_tokens'])
-    profile.recalculate_tier()
+    with transaction.atomic():
+        profile, _ = UserProfile.objects.select_for_update().get_or_create(user=request.user)
+        if profile.tea_tokens < actual_tokens:
+            return Response({'error': 'Insufficient tokens.'}, status=status.HTTP_400_BAD_REQUEST)
 
-    # Log transaction
-    TokenTransaction.objects.create(
-        user=request.user,
-        amount=-actual_tokens,
-        transaction_type='redeem',
-        reason=f'Redeemed {actual_tokens} tokens for ₹{discount} discount',
-    )
+        UserProfile.objects.filter(pk=profile.pk).update(tea_tokens=F('tea_tokens') - actual_tokens)
+        profile.refresh_from_db(fields=['tea_tokens'])
+
+        # Log transaction
+        TokenTransaction.objects.create(
+            user=request.user,
+            amount=-actual_tokens,
+            transaction_type='redeem',
+            reason=f'Redeemed {actual_tokens} tokens for ₹{discount} discount',
+        )
 
     return Response({
         'message': f'Successfully redeemed {actual_tokens} tokens for ₹{discount} discount!',

@@ -48,28 +48,33 @@ class CartSimulator {
     return activeMembership?.discount_percentage ? parseFloat(activeMembership.discount_percentage) / 100 : 0;
   }
 
-  // Add Item logic (matches CartContext.jsx lines 15-23)
+  // Add Item logic (matches CartContext.jsx)
   addItem(item) {
-    const existing = this.items.find(i => i.id === item.id);
+    const cartKey = item.cartKey || `${item.type || 'product'}_${item.id}`;
+    const existing = this.items.find(i => (i.cartKey || i.id) === cartKey);
     if (existing) {
-      this.items = this.items.map(i => i.id === item.id ? { ...i, qty: i.qty + 1 } : i);
+      if (item.type === 'membership') return;
+      this.items = this.items.map(i => (i.cartKey || i.id) === cartKey ? { ...i, qty: i.qty + 1 } : i);
     } else {
       // Clones the item to ensure "price freezing" is robustly maintained
-      this.items = [...this.items, { ...item, qty: 1 }];
+      this.items = [...this.items, { ...item, cartKey, qty: 1 }];
     }
   }
 
-  // Remove Item logic (matches CartContext.jsx lines 25-27)
-  removeItem(id) {
-    this.items = this.items.filter(i => i.id !== id);
+  // Remove Item logic (matches CartContext.jsx)
+  removeItem(keyOrId) {
+    this.items = this.items.filter(i => i.cartKey !== keyOrId && i.id !== keyOrId);
   }
 
-  // Update Qty logic (matches CartContext.jsx lines 29-35)
-  updateQty(id, qty) {
+  // Update Qty logic (matches CartContext.jsx)
+  updateQty(keyOrId, qty) {
     if (qty <= 0) {
-      this.items = this.items.filter(i => i.id !== id);
+      this.items = this.items.filter(i => i.cartKey !== keyOrId && i.id !== keyOrId);
     } else {
-      this.items = this.items.map(i => i.id === id ? { ...i, qty } : i);
+      this.items = this.items.map(i => {
+        if (i.cartKey !== keyOrId && i.id !== keyOrId) return i;
+        return { ...i, qty: i.type === 'membership' ? 1 : qty };
+      });
     }
   }
 
@@ -109,15 +114,6 @@ function assertEquals(actual, expected, message) {
     throw new Error(`Assertion failed: ${message}\n  Expected: ${expected} (type: ${typeof expected})\n  Actual:   ${actual} (type: ${typeof actual})`);
   }
   console.log(`  ${colors.fgGreen}✓${colors.reset} ${message} [Value: ${actual}]`);
-}
-
-function assertDeepEquals(actual, expected, message) {
-  const actualStr = JSON.stringify(actual);
-  const expectedStr = JSON.stringify(expected);
-  if (actualStr !== expectedStr) {
-    throw new Error(`Assertion failed: ${message}\n  Expected: ${expectedStr}\n  Actual:   ${actualStr}`);
-  }
-  console.log(`  ${colors.fgGreen}✓${colors.reset} ${message}`);
 }
 
 // Test Runner

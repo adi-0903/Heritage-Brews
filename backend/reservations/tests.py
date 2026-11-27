@@ -175,3 +175,76 @@ class ReservationViewsTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('error', response.data)
         self.assertEqual(response.data['error'], 'Reservation is already completed.')
+
+    def test_guest_status_masks_phone_and_patron_booking_requires_owner_or_staff(self):
+        status_res = self.client.get(reverse('reservation-status', kwargs={'code': self.code}))
+        self.assertEqual(status_res.status_code, status.HTTP_200_OK)
+        self.assertTrue(status_res.data['phone'].endswith('3210'))
+        self.assertNotEqual(status_res.data['phone'], '9876543210')
+
+        owner = User.objects.create_user(username='resowner', password='StrongPassword123!')
+        other = User.objects.create_user(username='resother', password='StrongPassword123!')
+        patron_booking = Reservation.objects.create(
+            user=owner,
+            patron_name='Maharaja Owner',
+            phone='9998887777',
+            scope='table',
+            date=date.today() + timedelta(days=6),
+            time_or_duration='19:00',
+            guests='3-5',
+            occasion='anniversary',
+        )
+
+        anon_res = self.client.get(reverse('reservation-status', kwargs={'code': patron_booking.confirmation_code}))
+        self.assertEqual(anon_res.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        self.client.force_authenticate(user=other)
+        other_cancel = self.client.put(reverse('reservation-cancel', kwargs={'code': patron_booking.confirmation_code}))
+        self.assertEqual(other_cancel.status_code, status.HTTP_403_FORBIDDEN)
+
+        self.client.force_authenticate(user=owner)
+        owner_res = self.client.get(reverse('reservation-status', kwargs={'code': patron_booking.confirmation_code}))
+        self.assertEqual(owner_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(owner_res.data['phone'], '9998887777')
+
+    def test_availability_validation_and_full_buyout_lock(self):
+        avail_url = reverse('reservation-availability')
+        bad_res = self.client.get(f'{avail_url}?date=not-a-date')
+        self.assertEqual(bad_res.status_code, status.HTTP_400_BAD_REQUEST)
+
+        buyout_date = date.today() + timedelta(days=10)
+        buyout_res = self.client.post(
+            reverse('reservation-create'),
+            {
+                'patron_name': 'Royal Host',
+                'phone': '9123456789',
+                'scope': 'full',
+                'date': buyout_date.isoformat(),
+                'time_or_duration': 'Full Day',
+                'guests': '25+',
+                'occasion': 'wedding',
+            },
+            format='json',
+        )
+        self.assertEqual(buyout_res.status_code, status.HTTP_201_CREATED)
+
+        avail_after = self.client.get(f'{avail_url}?date={buyout_date.isoformat()}')
+        self.assertEqual(avail_after.status_code, status.HTTP_200_OK)
+        self.assertFalse(avail_after.data['is_available'])
+        self.assertEqual(avail_after.data['available'], 0)
+        self.assertTrue(avail_after.data['full_buyout'])
+
+        second_res = self.client.post(
+            reverse('reservation-create'),
+            {
+                'patron_name': 'Late Guest',
+                'phone': '9123456780',
+                'scope': 'table',
+                'date': buyout_date.isoformat(),
+                'time_or_duration': '18:00',
+                'guests': '1-2',
+                'occasion': 'casual',
+            },
+            format='json',
+        )
+        self.assertEqual(second_res.status_code, status.HTTP_400_BAD_REQUEST)

@@ -1,61 +1,62 @@
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { useEffect, lazy, Suspense } from 'react';
 import { CartProvider } from './context/CartContext';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
-import Home from './pages/Home';
-import Menu from './pages/Menu';
-import Gifts from './pages/Gifts';
-import Sommelier from './pages/Sommelier';
-import ChaiMasala from './pages/ChaiMasala';
-import Estates from './pages/Estates';
-import Stories from './pages/Stories';
-import Rewards from './pages/Rewards';
-import Checkout from './pages/Checkout';
-import Premium from './pages/Premium';
-import Reservation from './pages/Reservation';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import AdminDashboard from './pages/Admin/AdminDashboard';
 
-import Profile from './pages/Profile';
-import Invoice from './pages/Invoice';
-import { useAuth } from './context/AuthContext';
-import { Navigate } from 'react-router-dom';
+const Home = lazy(() => import('./pages/Home'));
+const Menu = lazy(() => import('./pages/Menu'));
+const Gifts = lazy(() => import('./pages/Gifts'));
+const Sommelier = lazy(() => import('./pages/Sommelier'));
+const ChaiMasala = lazy(() => import('./pages/ChaiMasala'));
+const Estates = lazy(() => import('./pages/Estates'));
+const Stories = lazy(() => import('./pages/Stories'));
+const ArchivistSanctuary = lazy(() => import('./pages/ArchivistSanctuary'));
+const Rewards = lazy(() => import('./pages/Rewards'));
+const Checkout = lazy(() => import('./pages/Checkout'));
+const Premium = lazy(() => import('./pages/Premium'));
+const Reservation = lazy(() => import('./pages/Reservation'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const Profile = lazy(() => import('./pages/Profile'));
+const Invoice = lazy(() => import('./pages/Invoice'));
+const AdminDashboard = lazy(() => import('./pages/Admin/AdminDashboard'));
+
+function PageLoader() {
+  return (
+    <div className="min-h-screen bg-[#120e0a] flex items-center justify-center">
+      <div className="flex flex-col items-center gap-4">
+        <div className="w-10 h-10 border-2 border-[#F4C430]/30 border-t-[#F4C430] rounded-full animate-spin" />
+        <span className="text-[#F4C430]/70 font-headline text-sm tracking-[0.3em] uppercase">
+          Opening the Archive...
+        </span>
+      </div>
+    </div>
+  );
+}
 
 const AdminRoute = ({ children }) => {
   const { user, loading } = useAuth();
-  if (loading) return <div className="min-h-screen bg-[#0a0806] flex items-center justify-center"><div className="w-12 h-12 border-4 border-[#F4C430] border-t-transparent rounded-full animate-spin"></div></div>;
-  if (!user || !user.is_staff) return <Navigate to="/login" replace />;
-  return children;
-};
-
-const UserPortalRoute = ({ children }) => {
-  const { user, loading } = useAuth();
   const location = useLocation();
-  if (loading) return null;
-  
-  // If an admin tries to access a public route, send them to the sanctuary.
-  if (user?.is_staff && !location.pathname.startsWith('/admin')) {
-    return <Navigate to="/admin" replace />;
-  }
+  if (loading) return <PageLoader />;
+  if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
+  if (!user.is_staff) return <Navigate to="/" replace />;
   return children;
 };
 
 function ScrollToTop() {
   const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return null;
 }
 
-import ArchivistSanctuary from './pages/ArchivistSanctuary';
-
 function AppContent() {
   const location = useLocation();
-  const minimalRoutes = ['/admin'];
-  const isMinimal = minimalRoutes.some(route => location.pathname.startsWith(route));
+  const isMinimal = location.pathname.startsWith('/admin');
 
   return (
     <>
@@ -63,25 +64,35 @@ function AppContent() {
       {!isMinimal && <Navbar />}
       {!isMinimal && <CartDrawer />}
       <main>
-        <Routes>
-          <Route path="/" element={<UserPortalRoute><Home /></UserPortalRoute>} />
-          <Route path="/menu" element={<UserPortalRoute><Menu /></UserPortalRoute>} />
-          <Route path="/gifts" element={<UserPortalRoute><Gifts /></UserPortalRoute>} />
-          <Route path="/sommelier" element={<UserPortalRoute><Sommelier /></UserPortalRoute>} />
-          <Route path="/chai-masala" element={<UserPortalRoute><ChaiMasala /></UserPortalRoute>} />
-          <Route path="/estates" element={<UserPortalRoute><Estates /></UserPortalRoute>} />
-          <Route path="/stories" element={<UserPortalRoute><Stories /></UserPortalRoute>} />
-          <Route path="/sanctuary" element={<UserPortalRoute><ArchivistSanctuary /></UserPortalRoute>} />
-          <Route path="/rewards" element={<UserPortalRoute><Rewards /></UserPortalRoute>} />
-          <Route path="/profile" element={<UserPortalRoute><Profile /></UserPortalRoute>} />
-          <Route path="/invoice/:orderId" element={<UserPortalRoute><Invoice /></UserPortalRoute>} />
-          <Route path="/checkout" element={<UserPortalRoute><Checkout /></UserPortalRoute>} />
-          <Route path="/premium" element={<UserPortalRoute><Premium /></UserPortalRoute>} />
-          <Route path="/reservation" element={<UserPortalRoute><Reservation /></UserPortalRoute>} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-        </Routes>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/menu" element={<Menu />} />
+            <Route path="/gifts" element={<Gifts />} />
+            <Route path="/sommelier" element={<Sommelier />} />
+            <Route path="/chai-masala" element={<ChaiMasala />} />
+            <Route path="/estates" element={<Estates />} />
+            <Route path="/stories" element={<Stories />} />
+            <Route path="/sanctuary" element={<ArchivistSanctuary />} />
+            <Route path="/rewards" element={<Rewards />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/invoice/:orderId" element={<Invoice />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/premium" element={<Premium />} />
+            <Route path="/reservation" element={<Reservation />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route
+              path="/admin"
+              element={
+                <AdminRoute>
+                  <AdminDashboard />
+                </AdminRoute>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </main>
       {!isMinimal && <Footer />}
     </>

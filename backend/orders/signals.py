@@ -1,3 +1,5 @@
+from django.db import transaction
+from django.db.models import F
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from .models import Order
@@ -6,61 +8,67 @@ from .models import Order
 @receiver(post_save, sender=Order)
 def award_tokens_on_delivery(sender, instance, **kwargs):
     """
-    Award tea tokens when an order is delivered.
+    Award tea tokens when an order is delivered and paid.
     Rule: 1 token per ₹100 spent.
     """
-    if instance.status == 'delivered' and instance.payment_status == 'paid':
-        # Only award if not already awarded
-        if instance.tokens_earned == 0:
-            tokens = int(instance.total / 100)
-            if tokens > 0:
-                # Atomically update order to prevent race conditions if possible
-                Order.objects.filter(pk=instance.pk, tokens_earned=0).update(tokens_earned=tokens)
-                
-                # Re-fetch instance to ensure we have the updated tokens_earned in memory
-                instance.refresh_from_db()
+    if instance.status == 'delivered' and instance.payment_status == 'paid' and instance.tokens_earned == 0:
+        tokens = int(instance.total / 100)
+        if tokens <= 0:
+            return
 
-                # Credit to user profile
-                if instance.user:
-                    from accounts.models import UserProfile
-                    profile, created = UserProfile.objects.get_or_create(user=instance.user)
-                    
-                    profile.tea_tokens += tokens
-                    profile.save(update_fields=['tea_tokens'])
-                    
-                    if hasattr(profile, 'recalculate_tier'):
-                        profile.recalculate_tier()
+        with transaction.atomic():
+            updated = Order.objects.filter(pk=instance.pk, tokens_earned=0).update(tokens_earned=tokens)
+            if updated == 0:
+                return
 
-                    # Log the transaction
-                    from rewards.models import TokenTransaction
-                    if not TokenTransaction.objects.filter(order=instance, transaction_type='earn').exists():
-                        TokenTransaction.objects.create(
-                            user=instance.user,
-                            amount=tokens,
-                            reason=f"Order {instance.order_number} delivered",
-                            order=instance,
-                        )
+            instance.refresh_from_db()
+
+            if instance.user:
+                from accounts.models import UserProfile
+                from rewards.models import TokenTransaction
+
+                profile, _ = UserProfile.objects.select_for_update().get_or_create(user=instance.user)
+                UserProfile.objects.filter(pk=profile.pk).update(tea_tokens=F('tea_tokens') + tokens)
+                profile.refresh_from_db()
+                profile.recalculate_tier()
+
+                if not TokenTransaction.objects.filter(order=instance, transaction_type='earn').exists():
+                    TokenTransaction.objects.create(
+                        user=instance.user,
+                        amount=tokens,
+                        reason=f'Order {instance.order_number} delivered',
+                        order=instance,
+                    )
+
+
+def sync_user_membership(user):
+    """Recalculate active membership from remaining paid non-cancelled membership orders."""
+    from accounts.models import UserProfile
+    from .models import OrderItem
+
+    with transaction.atomic():
+        profile, _ = UserProfile.objects.select_for_update().get_or_create(user=user)
+        best_item = (
+            OrderItem.objects.filter(
+                order__user=user,
+                order__payment_status='paid',
+                membership_tier__isnull=False,
+            )
+            .exclude(order__status='cancelled')
+            .select_related('membership_tier')
+            .order_by('-membership_tier__heritage_level')
+            .first()
+        )
+        target_tier = best_item.membership_tier if best_item else None
+        if profile.active_membership_id != (target_tier.id if target_tier else None):
+            profile.active_membership = target_tier
+            profile.save(update_fields=['active_membership'])
 
 
 @receiver(post_save, sender=Order)
 def activate_membership_on_payment(sender, instance, **kwargs):
     """
-    Automatically activate membership when payment is confirmed.
+    Sync membership when a paid or refunded/cancelled membership order changes state.
     """
-    if instance.payment_status == 'paid' and instance.user:
-        # Check if any item in the order is a membership
-        membership_items = instance.items.filter(membership_tier__isnull=False)
-        
-        if membership_items.exists():
-            # Get the highest level membership from the order
-            highest_membership = membership_items.order_by('-membership_tier__heritage_level').first().membership_tier
-            
-            # Update user profile
-            if hasattr(instance.user, 'profile'):
-                profile = instance.user.profile
-                profile.active_membership = highest_membership
-                profile.save(update_fields=['active_membership'])
-                
-                # In production, you might also want to set an expiry date
-                # profile.membership_expiry = ...
-                # profile.save()
+    if instance.user and instance.items.filter(membership_tier__isnull=False).exists():
+        sync_user_membership(instance.user)

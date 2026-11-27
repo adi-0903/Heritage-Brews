@@ -1,1 +1,1 @@
-web: python manage.py migrate && python manage.py seed_data && python manage.py seed_catalog && python populate_memberships.py && gunicorn heritage_brews.wsgi:application
+web: python manage.py collectstatic --noinput && python manage.py migrate --noinput && gunicorn heritage_brews.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers ${WEB_CONCURRENCY:-2} --timeout 120
