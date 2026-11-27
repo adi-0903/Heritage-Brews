@@ -3,10 +3,10 @@ import api from '../api';
 import { useCart } from '../context/CartContext';
 
 const SUGGESTIONS = [
-  'Tell me of the 17th Century Oolong harvests...',
-  'What would you pair with a monsoon evening?',
-  'Recommend a royal sweet for a celebration.',
-  'Do you have secret flushes from Coonoor?',
+  'Tell me of the 17th Century Oolong harvests',
+  'Pair a tea for a rainy evening',
+  'Recommend a gift sweet for guests',
+  'Which estate brew comes from Coonoor?',
 ];
 
 export default function ArchivistSanctuary() {
@@ -16,15 +16,13 @@ export default function ArchivistSanctuary() {
       role: 'model',
       parts: [
         {
-          text: 'Greetings, Benefactor of the Flushes. You have entered the inner sanctum of Heritage Brews. I am The Archivist. How shall we curate your imperial collection today?',
+          text: 'Welcome to the Sanctuary. Ask about harvest origins, spice pairings, or have me add any tea directly to your bag.',
         },
       ],
     },
   ]);
   const [loading, setLoading] = useState(false);
   const [confirmation, setConfirmation] = useState('');
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [showWritingDesk, setShowWritingDesk] = useState(false);
   const chatEndRef = useRef(null);
   const inputRef = useRef(null);
   const confirmTimerRef = useRef(null);
@@ -56,12 +54,6 @@ export default function ArchivistSanctuary() {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [history]);
 
-  useEffect(() => {
-    if (showWritingDesk && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [showWritingDesk]);
-
   const processAutonomousCommands = (text) => {
     const commandRegex = /\[COMMAND: ADD_TO_CART \| ID: (\d+)\]/g;
     let match;
@@ -72,26 +64,23 @@ export default function ArchivistSanctuary() {
       const product = products.find((p) => p.id === productId);
       if (product) {
         if (product.stock_quantity === 0) {
-          setConfirmation(`Archivist Note: ${product.name} is currently out of stock.`);
+          setConfirmation(`${product.name} is currently out of stock.`);
         } else {
           addItem({ ...product, type: 'product', cartKey: `product_${product.id}` });
-          setConfirmation(`Decree Secured: ${product.name} added to your Imperial Basket.`);
+          setConfirmation(`Added ${product.name} to your bag.`);
         }
         if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
-        confirmTimerRef.current = setTimeout(() => setConfirmation(''), 4500);
+        confirmTimerRef.current = setTimeout(() => setConfirmation(''), 4000);
       }
       cleanedText = cleanedText.replace(match[0], '');
     }
     return cleanedText.trim();
   };
 
-  const handleSend = async (e) => {
-    if (e) e.preventDefault();
-    if (!message.trim() || loading) return;
-
-    const currentMsg = message.trim();
+  const sendMessage = async (textToSend) => {
+    if (!textToSend.trim() || loading) return;
+    const currentMsg = textToSend.trim();
     setMessage('');
-    setShowWritingDesk(false);
     setHistory((prev) => [...prev, { role: 'user', parts: [{ text: currentMsg }] }]);
     setLoading(true);
 
@@ -110,7 +99,7 @@ export default function ArchivistSanctuary() {
           role: 'model',
           parts: [
             {
-              text: 'The spirits of the estate are currently restless, Patron. Pray, let us attempt our conversation once more.',
+              text: 'Unable to connect right now. Please try your question again in a moment.',
             },
           ],
         },
@@ -120,156 +109,98 @@ export default function ArchivistSanctuary() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-[#0a0800] relative overflow-hidden flex flex-col pt-32">
-      {/* Background Layer */}
-      <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-        <img
-          src="/images/cinematic_library_background_1775842243705.webp"
-          alt="Imperial Sanctuary Masterpiece"
-          className="w-full h-full object-cover opacity-35"
-          decoding="async"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at center, rgba(10,8,0,0.4) 0%, rgba(10,8,0,0.85) 60%, rgba(10,8,0,0.98) 100%)',
-          }}
-        />
-      </div>
+  const handleSend = (e) => {
+    e.preventDefault();
+    sendMessage(message);
+  };
 
+  return (
+    <div className="min-h-screen bg-[#F5F2EB] text-[#1C1917] font-body flex flex-col pt-28 pb-12">
       {/* Header */}
-      <div className="relative z-20 max-w-7xl mx-auto w-full px-6 md:px-12 pb-12 flex flex-col items-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-[#860603] to-[#4a0301] border-2 border-[#F4C430]/40 flex items-center justify-center shadow-xl">
-            <span className="material-symbols-outlined text-[#F4C430] text-3xl md:text-4xl">menu_book</span>
-          </div>
-          <h1 className="text-[#F4C430] font-headline text-3xl md:text-5xl tracking-[0.2em] font-black uppercase text-center">
-            The Archivist&apos;s Sanctuary
-          </h1>
-          <div className="flex items-center gap-4">
-            <span className="w-16 md:w-24 h-[1px] bg-[#F4C430]/30" />
-            <p className="text-[#f5e6cc]/50 text-xs uppercase tracking-[0.5em] font-sans italic text-center">
-              Full Archive Access • Inscribed Lineage
-            </p>
-            <span className="w-16 md:w-24 h-[1px] bg-[#F4C430]/30" />
+      <header className="max-w-3xl mx-auto w-full px-6 pb-8 border-b border-[#1C1917]/12">
+        <p className="text-[11px] uppercase tracking-[0.22em] text-[#1C1917]/50 mb-2">
+          Tea Concierge
+        </p>
+        <h1 className="font-headline text-4xl sm:text-5xl font-normal">
+          The Archivist&apos;s Sanctuary
+        </h1>
+      </header>
+
+      {/* Confirmation Banner */}
+      {confirmation && (
+        <div className="max-w-3xl mx-auto w-full px-6 pt-4">
+          <div className="bg-[#1C1917] text-[#F5F2EB] px-5 py-3 text-xs uppercase tracking-[0.16em]">
+            {confirmation}
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Scrollable Editorial Ledger */}
-      <div className="flex-1 overflow-y-auto relative z-10 px-4 md:px-12">
-        <div className="max-w-4xl mx-auto space-y-12 pb-48">
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto px-6 py-8">
+        <div className="max-w-3xl mx-auto space-y-6">
           {history.map((chat, i) => (
             <div
               key={i}
-              className={`flex flex-col ${chat.role === 'user' ? 'items-center' : 'items-start'} w-full animate-fade-in`}
+              className={`flex ${chat.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`relative ${chat.role === 'user'
-                  ? 'text-[#F4C430] italic text-2xl md:text-3xl font-headline tracking-tight text-center max-w-3xl px-6 py-4'
-                  : 'text-[#FFF8F2] text-xl md:text-2xl font-headline leading-relaxed max-w-[95%] bg-[#0a0800]/90 backdrop-blur-md px-8 md:px-12 py-8 md:py-10 rounded-3xl border border-[#F4C430]/20 shadow-2xl'
-                  }`}
+                className={`max-w-[85%] px-6 py-4 text-sm leading-relaxed ${
+                  chat.role === 'user'
+                    ? 'bg-[#1C1917] text-[#F5F2EB]'
+                    : 'border border-[#1C1917]/15 bg-[#F5F2EB] text-[#1C1917]'
+                }`}
               >
-                <p>{chat.parts[0].text}</p>
+                <p className={chat.role === 'model' ? 'font-headline text-xl leading-relaxed' : ''}>
+                  {chat.parts[0].text}
+                </p>
               </div>
             </div>
           ))}
           {loading && (
-            <div className="text-[#f5e6cc]/60 italic text-xl font-headline text-center animate-pulse">
-              Archivist is searching the heritage scrolls...
+            <div className="text-xs uppercase tracking-[0.18em] text-[#1C1917]/45">
+              Consulting archive...
             </div>
           )}
           <div ref={chatEndRef} />
         </div>
       </div>
 
-      {/* Suggestions */}
-      <div className="fixed bottom-8 left-8 pointer-events-auto z-[250] flex flex-col items-start">
-        {showSuggestions && (
-          <div className="flex flex-col items-start gap-2.5 mb-4 max-w-sm">
-            {SUGGESTIONS.map((suggestion, idx) => (
-              <button
-                type="button"
-                key={idx}
-                onClick={() => {
-                  setMessage(suggestion);
-                  setShowSuggestions(false);
-                  setShowWritingDesk(true);
-                }}
-                className="bg-[#1a1500]/95 text-[#f5e6cc] px-5 py-2.5 border-l-4 border-[#F4C430] text-xs font-bold tracking-[0.15em] uppercase hover:bg-[#F4C430] hover:text-[#1a1500] transition-all text-left shadow-xl"
-              >
-                {suggestion}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <button
-          type="button"
-          aria-label="Toggle suggested prompts"
-          onClick={() => setShowSuggestions((s) => !s)}
-          className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-[#860603] to-[#4a0301] border-2 border-[#F4C430]/50 shadow-2xl flex items-center justify-center hover:scale-105 transition-transform"
-        >
-          <span className="material-symbols-outlined text-[#F4C430] text-3xl md:text-4xl">
-            {showSuggestions ? 'close' : 'explore'}
-          </span>
-        </button>
-      </div>
-
-      {/* Writing Basin */}
-      <div
-        className={`fixed bottom-8 pointer-events-auto z-[250] flex flex-col items-end ${
-          showWritingDesk ? 'left-4 right-4 sm:left-auto sm:right-8 sm:max-w-2xl sm:w-[calc(100%-9rem)]' : 'right-8'
-        }`}
-      >
-        {!showWritingDesk ? (
-          <button
-            type="button"
-            aria-label="Open message input"
-            onClick={() => setShowWritingDesk(true)}
-            className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-[#503f00] to-[#1a1500] border-2 border-[#F4C430]/50 shadow-2xl flex items-center justify-center hover:scale-105 transition-transform"
-          >
-            <span className="material-symbols-outlined text-[#F4C430] text-3xl md:text-4xl">edit_note</span>
-          </button>
-        ) : (
-          <div className="bg-[#1a1500]/95 backdrop-blur-md px-6 py-4 rounded-full border border-[#F4C430]/35 shadow-2xl w-full">
-            <form onSubmit={handleSend} className="flex items-center gap-4">
-              <input
-                ref={inputRef}
-                type="text"
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Inscribe decree..."
-                className="flex-1 bg-transparent text-[#f5e6cc] font-headline text-xl md:text-2xl focus:outline-none italic placeholder:opacity-30"
-              />
-              <button
-                type="submit"
-                aria-label="Send inquiry"
-                className="text-[#F4C430] hover:scale-110 transition-transform"
-              >
-                <span className="material-symbols-outlined text-3xl">ink_pen</span>
-              </button>
-              <button
-                type="button"
-                aria-label="Close input"
-                onClick={() => setShowWritingDesk(false)}
-                className="text-[#f5e6cc]/40 hover:text-white"
-              >
-                <span className="material-symbols-outlined text-2xl">close</span>
-              </button>
-            </form>
-          </div>
-        )}
-      </div>
-
-      {confirmation && (
-        <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[400] bg-gradient-to-r from-[#860603] via-[#503f00] to-[#860603] text-[#f5e6cc] px-10 py-4 rounded-full shadow-2xl border-2 border-[#F4C430]/60 font-headline italic text-xl flex items-center gap-4">
-          <span className="material-symbols-outlined text-[#F4C430] text-3xl">verified</span>
-          {confirmation}
+      {/* Suggestions & Input */}
+      <div className="max-w-3xl mx-auto w-full px-6 pt-4 border-t border-[#1C1917]/12 space-y-4">
+        <div className="flex flex-wrap gap-2">
+          {SUGGESTIONS.map((suggestion, idx) => (
+            <button
+              type="button"
+              key={idx}
+              onClick={() => {
+                setMessage(suggestion);
+                inputRef.current?.focus();
+              }}
+              className="px-3 py-1.5 border border-[#1C1917]/20 text-[11px] text-[#1C1917]/70 hover:border-[#1C1917] hover:text-[#1C1917] transition-colors text-left"
+            >
+              {suggestion}
+            </button>
+          ))}
         </div>
-      )}
+
+        <form onSubmit={handleSend} className="flex items-center gap-3 border border-[#1C1917]/25 px-4 py-2 focus-within:border-[#1C1917]">
+          <input
+            ref={inputRef}
+            type="text"
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Ask the Archivist about estates, pairings, or harvests..."
+            className="flex-1 bg-transparent border-0 text-sm text-[#1C1917] placeholder-[#1C1917]/40 focus:ring-0 py-2"
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="px-5 py-2 bg-[#1C1917] text-[#F5F2EB] text-[11px] uppercase tracking-[0.18em] disabled:opacity-40"
+          >
+            Send
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

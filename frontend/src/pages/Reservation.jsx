@@ -1,14 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import api from '../api';
-import {
-  HiChevronLeft,
-  HiChevronRight,
-  HiCalendar,
-  HiClock,
-  HiArrowRight,
-  HiArrowLeft,
-  HiCheckCircle,
-} from 'react-icons/hi';
 
 function formatLocalYMD(date) {
   const y = date.getFullYear();
@@ -47,36 +38,6 @@ export default function Reservation() {
   const [lookupError, setLookupError] = useState('');
   const [lookupLoading, setLookupLoading] = useState(false);
 
-  const handleLookupReservation = async (e) => {
-    e.preventDefault();
-    const cleaned = lookupCode.trim().toUpperCase();
-    if (!cleaned) return;
-    setLookupLoading(true);
-    setLookupError('');
-    setLookupResult(null);
-    try {
-      const data = await api.get(`reservations/${cleaned}/`);
-      setLookupResult(data);
-    } catch (err) {
-      setLookupError(err.message || 'Reservation not found.');
-    } finally {
-      setLookupLoading(false);
-    }
-  };
-
-  const handleCancelByCode = async () => {
-    if (!lookupResult?.confirmation_code) return;
-    setLookupLoading(true);
-    setLookupError('');
-    try {
-      const res = await api.put(`reservations/${lookupResult.confirmation_code}/cancel/`);
-      setLookupResult(res.reservation || { ...lookupResult, status: 'cancelled' });
-    } catch (err) {
-      setLookupError(err.message || 'Unable to cancel reservation.');
-    } finally {
-      setLookupLoading(false);
-    }
-  };
   const [availability, setAvailability] = useState(null);
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isTimePickerOpen, setIsTimePickerOpen] = useState(false);
@@ -92,10 +53,10 @@ export default function Reservation() {
   const guestRef = useRef(null);
 
   const steps = [
-    { id: 'identity', title: 'The Patron', subtitle: 'Identity Archive' },
-    { id: 'temporality', title: 'The Moment', subtitle: 'Temporal Ledger' },
-    { id: 'sanctity', title: 'The Purpose', subtitle: 'Sanctuary Scope' },
-    { id: 'review', title: 'The Induction', subtitle: 'Final Preview' },
+    { id: 'identity', title: 'Patron Details' },
+    { id: 'temporality', title: 'Date & Time' },
+    { id: 'sanctity', title: 'Seating & Occasion' },
+    { id: 'review', title: 'Confirmation' },
   ];
 
   const scopeOptions = [
@@ -114,11 +75,11 @@ export default function Reservation() {
   ];
 
   const guestOptions = [
-    { value: '1-2', label: '1–2 Connoisseurs' },
-    { value: '3-5', label: '3–5 Patrons' },
-    { value: '6-10', label: '6–10 Patrons' },
+    { value: '1-2', label: '1–2 Guests' },
+    { value: '3-5', label: '3–5 Guests' },
+    { value: '6-10', label: '6–10 Guests' },
     { value: '10-25', label: '10–25 (Private Gathering)' },
-    { value: '25+', label: '25+ (Grand Celebration)' },
+    { value: '25+', label: '25+ (Full Salon)' },
   ];
 
   useEffect(() => {
@@ -151,6 +112,37 @@ export default function Reservation() {
       active = false;
     };
   }, [formData.date]);
+
+  const handleLookupReservation = async (e) => {
+    e.preventDefault();
+    const cleaned = lookupCode.trim().toUpperCase();
+    if (!cleaned) return;
+    setLookupLoading(true);
+    setLookupError('');
+    setLookupResult(null);
+    try {
+      const data = await api.get(`reservations/${cleaned}/`);
+      setLookupResult(data);
+    } catch (err) {
+      setLookupError(err.message || 'Reservation not found.');
+    } finally {
+      setLookupLoading(false);
+    }
+  };
+
+  const handleCancelByCode = async () => {
+    if (!lookupResult?.confirmation_code) return;
+    setLookupLoading(true);
+    setLookupError('');
+    try {
+      const res = await api.put(`reservations/${lookupResult.confirmation_code}/cancel/`);
+      setLookupResult(res.reservation || { ...lookupResult, status: 'cancelled' });
+    } catch (err) {
+      setLookupError(err.message || 'Unable to cancel reservation.');
+    } finally {
+      setLookupLoading(false);
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -226,7 +218,7 @@ export default function Reservation() {
     today.setHours(0, 0, 0, 0);
 
     for (let i = 0; i < firstDay; i++) {
-      days.push(<div key={`pad-${i}`} className="w-full aspect-square max-h-10" />);
+      days.push(<div key={`pad-${i}`} className="w-full aspect-square max-h-9" />);
     }
 
     for (let d = 1; d <= daysInMonth; d++) {
@@ -240,8 +232,13 @@ export default function Reservation() {
           type="button"
           disabled={isPast}
           onClick={() => handleDateSelect(d)}
-          className={`w-full aspect-square max-h-10 rounded-full flex items-center justify-center transition-all text-xs sm:text-sm font-bold ${isPast ? 'opacity-20 cursor-not-allowed' : 'hover:bg-[#D4AF37]/20 hover:text-white'
-            } ${isSel ? 'bg-[#D4AF37] text-black shadow-[0_0_15px_rgba(212,175,55,0.5)]' : 'text-white/80'}`}
+          className={`w-full aspect-square max-h-9 flex items-center justify-center text-xs tabular-nums transition-colors ${
+            isPast
+              ? 'opacity-25 cursor-not-allowed'
+              : isSel
+                ? 'bg-[#1C1917] text-[#F5F2EB]'
+                : 'text-[#1C1917] hover:bg-[#1C1917]/10'
+          }`}
         >
           {d}
         </button>
@@ -251,13 +248,13 @@ export default function Reservation() {
   };
 
   const renderTimePicker = () => {
-    const hours = Array.from({ length: 14 }, (_, i) => i + 10); // 10:00 to 23:00 (operating hours)
+    const hours = Array.from({ length: 14 }, (_, i) => i + 10);
     const minutes = [0, 15, 30, 45];
     const [curHour, curMin] = (formData.time || '12:00').split(':');
     return (
-      <div className="flex gap-4 h-64">
-        <div className="flex-1 overflow-y-auto pr-2">
-          <span className="text-[10px] uppercase tracking-widest text-[#D4AF37]/60 block mb-3 font-black">
+      <div className="flex gap-4 h-56">
+        <div className="flex-1 overflow-y-auto pr-1">
+          <span className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/50 block mb-2">
             Hour
           </span>
           <div className="space-y-1">
@@ -268,10 +265,11 @@ export default function Reservation() {
                   key={h}
                   type="button"
                   onClick={() => handleTimeSelect(h, Number(curMin) || 0)}
-                  className={`w-full py-2 rounded-lg text-sm font-bold transition-all ${formData.time.startsWith(`${hh}:`)
-                      ? 'bg-[#D4AF37] text-black'
-                      : 'text-white/60 hover:bg-[#D4AF37]/10 hover:text-white'
-                    }`}
+                  className={`w-full py-1.5 text-xs tabular-nums ${
+                    formData.time.startsWith(`${hh}:`)
+                      ? 'bg-[#1C1917] text-[#F5F2EB]'
+                      : 'text-[#1C1917]/75 hover:bg-[#1C1917]/10'
+                  }`}
                 >
                   {hh}
                 </button>
@@ -279,8 +277,8 @@ export default function Reservation() {
             })}
           </div>
         </div>
-        <div className="flex-1 overflow-y-auto pr-2">
-          <span className="text-[10px] uppercase tracking-widest text-[#D4AF37]/60 block mb-3 font-black">
+        <div className="flex-1 overflow-y-auto pr-1">
+          <span className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/50 block mb-2">
             Minute
           </span>
           <div className="space-y-1">
@@ -291,10 +289,11 @@ export default function Reservation() {
                   key={m}
                   type="button"
                   onClick={() => handleTimeSelect(Number(curHour) || 12, m, true)}
-                  className={`w-full py-2 rounded-lg text-sm font-bold transition-all ${formData.time.endsWith(`:${mm}`)
-                      ? 'bg-[#D4AF37] text-black'
-                      : 'text-white/60 hover:bg-[#D4AF37]/10 hover:text-white'
-                    }`}
+                  className={`w-full py-1.5 text-xs tabular-nums ${
+                    formData.time.endsWith(`:${mm}`)
+                      ? 'bg-[#1C1917] text-[#F5F2EB]'
+                      : 'text-[#1C1917]/75 hover:bg-[#1C1917]/10'
+                  }`}
                 >
                   {mm}
                 </button>
@@ -317,314 +316,217 @@ export default function Reservation() {
   };
 
   return (
-    <div className="min-h-screen relative flex flex-col items-center justify-start pt-32 pb-24 px-4 overflow-x-hidden bg-[#0d0b08] font-serif">
-      <style>{`
-        .journey-card { background: rgba(26, 21, 16, 0.85); backdrop-filter: blur(16px); border: 1px solid rgba(212, 175, 55, 0.15); box-shadow: 0 20px 80px rgba(0,0,0,0.85); }
-        .calendar-glass { background: rgba(13, 11, 8, 0.98); border: 1px solid rgba(212, 175, 55, 0.25); }
-        .glow-text { text-shadow: 0 0 20px rgba(212, 175, 55, 0.4); }
-      `}</style>
-
-      <div className="fixed inset-0 z-0 bg-[#0d0b08] pointer-events-none">
-        <img
-          className="w-full h-full object-cover opacity-25 grayscale"
-          src="/images/royal_haveli_courtyard.webp"
-          alt="Heritage Brews Haveli"
-          decoding="async"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black" />
-      </div>
-
-      {/* Progress Timeline */}
-      {!status.success && (
-        <div className="relative z-10 w-full max-w-2xl mb-14 px-4">
-          <div className="flex justify-between items-center mb-4">
-            {steps.map((s, idx) => (
-              <div key={s.id} className="flex flex-col items-center">
-                <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-500 font-bold text-xs ${idx <= currentStep
-                      ? 'border-[#D4AF37] bg-[#D4AF37] text-black'
-                      : 'border-white/10 text-white/25'
-                    }`}
-                >
-                  {idx < currentStep ? <HiCheckCircle className="text-xl" /> : idx + 1}
-                </div>
-                <span
-                  className={`text-[10px] mt-2 uppercase tracking-widest font-black ${idx <= currentStep ? 'text-[#D4AF37]' : 'text-white/20'
-                    }`}
-                >
-                  {s.title}
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="h-[2px] w-full bg-white/10 relative">
-            <div
-              className="absolute h-full bg-[#D4AF37] transition-all duration-500"
-              style={{ width: `${(currentStep / (steps.length - 1)) * 100}%` }}
-            />
-          </div>
-        </div>
-      )}
-
-      {status.success ? (
-        <div className="relative z-20 text-center py-16 animate-fade-in max-w-lg">
-          <div className="w-28 h-28 bg-[#D4AF37]/10 rounded-full flex items-center justify-center mx-auto mb-8 border border-[#D4AF37]/30">
-            <HiCheckCircle className="text-6xl text-[#D4AF37]" />
-          </div>
-          <h2 className="text-5xl font-headline font-black text-white mb-6 tracking-tight">
-            The Ledger is Etched
-          </h2>
-          <p className="text-white/70 italic text-xl mb-10">
-            Your presence is now a part of our archival record. We await your journey to our sanctuary.
+    <div className="min-h-screen bg-[#F5F2EB] text-[#1C1917] font-body pt-32 pb-28">
+      <div className="max-w-3xl mx-auto px-6">
+        <header className="pb-10 border-b border-[#1C1917]/15 mb-12">
+          <p className="text-[11px] uppercase tracking-[0.24em] text-[#1C1917]/50 mb-3">
+            12 Old Haveli Row · Jaipur
           </p>
-          <div className="bg-white/5 border border-[#D4AF37]/20 p-8 rounded-2xl">
-            <span className="text-xs uppercase tracking-[0.3em] text-[#D4AF37]/70 block mb-3 font-black">
-              Confirmation Code
-            </span>
-            <span className="text-5xl font-headline font-black text-[#D4AF37] tracking-[0.35em]">
-              {status.code}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setStatus({ loading: false, success: false, error: null, code: null });
-              setCurrentStep(0);
-            }}
-            className="mt-12 text-[#D4AF37] border-b border-[#D4AF37]/30 pb-2 font-bold uppercase tracking-widest hover:text-white transition-all text-sm"
-          >
-            New Archival Entry
-          </button>
-        </div>
-      ) : (
-        <div className="relative z-20 w-full max-w-4xl">
-          <div className="journey-card p-8 md:p-16 rounded-3xl animate-fade-in relative overflow-visible">
-            <div className="mb-10">
-              <span className="text-[#D4AF37] font-bold text-sm tracking-[0.4em] uppercase mb-2 block glow-text">
-                {steps[currentStep].subtitle}
-              </span>
-              <h1 className="text-3xl md:text-5xl font-black text-white tracking-tight">
-                {steps[currentStep].title}
-              </h1>
-              <div className="w-12 h-[2px] bg-[#D4AF37]/40 mt-4" />
+          <h1 className="font-headline text-5xl sm:text-6xl font-normal tracking-tight">
+            Reserve a Table
+          </h1>
+        </header>
+
+        {!status.success && (
+          <div className="mb-10">
+            <div className="flex justify-between text-[11px] uppercase tracking-[0.14em] mb-3">
+              {steps.map((s, idx) => (
+                <span
+                  key={s.id}
+                  className={idx <= currentStep ? 'text-[#1C1917] font-medium' : 'text-[#1C1917]/35'}
+                >
+                  0{idx + 1} · {s.title}
+                </span>
+              ))}
             </div>
+            <div className="h-[2px] w-full bg-[#1C1917]/12">
+              <div
+                className="h-full bg-[#1C1917] transition-all duration-300"
+                style={{ width: `${(currentStep / (steps.length - 1)) * 100}%` }}
+              />
+            </div>
+          </div>
+        )}
 
-            <div className="min-h-[280px]">
-              {currentStep === 0 && (
-                <div className="space-y-10 animate-fade-in">
-                  <div className="space-y-3">
-                    <label className="text-xs uppercase tracking-[0.3em] text-[#D4AF37]/70 font-black block">
-                      Patron Identification
-                    </label>
-                    <input
-                      name="patron_name"
-                      value={formData.patron_name}
-                      onChange={handleChange}
-                      className="w-full bg-transparent border-b border-[#D4AF37]/25 py-4 text-2xl font-body text-white focus:border-[#D4AF37] outline-none placeholder-white/20"
-                      placeholder="Full Name of the Patron..."
-                      required
-                    />
-                  </div>
-                  <div className="space-y-3">
-                    <label className="text-xs uppercase tracking-[0.3em] text-[#D4AF37]/70 font-black block">
-                      Numerical Contact
-                    </label>
-                    <input
-                      name="contact_number"
-                      value={formData.contact_number}
-                      onChange={handleChange}
-                      maxLength={15}
-                      className="w-full bg-transparent border-b border-[#D4AF37]/25 py-4 text-2xl font-body text-white focus:border-[#D4AF37] outline-none placeholder-white/20"
-                      placeholder="+91 98765 43210"
-                      type="tel"
-                      required
-                    />
-                  </div>
+        {status.success ? (
+          <div className="border border-[#1C1917]/20 p-10 text-center space-y-6">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[#1C1917]/50">
+              Booking Confirmed
+            </p>
+            <h2 className="font-headline text-4xl font-normal">Your Table is Reserved</h2>
+            <p className="text-sm text-[#1C1917]/70">
+              Present this confirmation code upon arrival at the Jaipur Courtyard.
+            </p>
+            <div className="border-y border-[#1C1917]/15 py-6">
+              <span className="text-[10px] uppercase tracking-[0.22em] text-[#1C1917]/50 block mb-2">
+                Confirmation Code
+              </span>
+              <span className="font-headline text-4xl tracking-[0.25em]">{status.code}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setStatus({ loading: false, success: false, error: null, code: null });
+                setCurrentStep(0);
+              }}
+              className="px-8 py-3 border border-[#1C1917] text-[11px] uppercase tracking-[0.18em] hover:bg-[#1C1917] hover:text-[#F5F2EB] transition-colors"
+            >
+              Make Another Reservation
+            </button>
+          </div>
+        ) : (
+          <div className="border border-[#1C1917]/15 p-7 sm:p-10 space-y-8">
+            <h2 className="font-headline text-3xl font-normal border-b border-[#1C1917]/12 pb-4">
+              {steps[currentStep].title}
+            </h2>
+
+            {currentStep === 0 && (
+              <div className="space-y-6">
+                <div>
+                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block mb-2">
+                    Full Name
+                  </label>
+                  <input
+                    name="patron_name"
+                    value={formData.patron_name}
+                    onChange={handleChange}
+                    className="w-full bg-transparent border-b border-[#1C1917]/25 py-3 text-base text-[#1C1917] focus:border-[#1C1917] focus:ring-0 outline-none"
+                    placeholder="Guest full name"
+                    required
+                  />
                 </div>
-              )}
-
-              {currentStep === 1 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-12 animate-fade-in relative z-50">
-                  <div className="space-y-4 relative" ref={calendarRef}>
-                    <label className="text-xs uppercase tracking-[0.3em] text-[#D4AF37]/70 font-black block">
-                      Temporal Date
-                    </label>
-                    <button
-                      type="button"
-                      className="w-full flex items-center justify-between border-b border-[#D4AF37]/25 py-4 cursor-pointer hover:border-[#D4AF37]/60 text-left"
-                      onClick={() => {
-                        setIsCalendarOpen((o) => !o);
-                        setIsTimePickerOpen(false);
-                      }}
-                    >
-                      <span className={`text-2xl font-body ${formData.date ? 'text-white' : 'text-white/25'}`}>
-                        {formData.date ? formatReadableLocalDate(formData.date) : 'Choose Date'}
-                      </span>
-                      <HiCalendar className="text-[#D4AF37] text-3xl" />
-                    </button>
-                    {availability && (
-                      <p
-                        className={`text-xs uppercase tracking-widest ${availability.is_available ? 'text-[#D4AF37]/80' : 'text-red-400'
-                          }`}
-                      >
-                        {availability.is_available
-                          ? `${availability.available} slots available for ${formatReadableLocalDate(formData.date)}`
-                          : 'This date is fully booked. Please select another date.'}
-                      </p>
-                    )}
-                    {isCalendarOpen && (
-                      <div className="absolute top-full left-0 mt-4 w-full max-w-[320px] sm:w-80 calendar-glass p-4 sm:p-6 rounded-3xl shadow-2xl z-[100]">
-                        <div className="flex items-center justify-between mb-6">
-                          <button
-                            type="button"
-                            aria-label="Previous month"
-                            onClick={() => changeMonth(-1)}
-                            className="p-2 hover:bg-[#D4AF37]/20 rounded-full text-[#D4AF37]"
-                          >
-                            <HiChevronLeft />
-                          </button>
-                          <span className="text-white font-black text-xs uppercase tracking-widest">
-                            {viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-                          </span>
-                          <button
-                            type="button"
-                            aria-label="Next month"
-                            onClick={() => changeMonth(1)}
-                            className="p-2 hover:bg-[#D4AF37]/20 rounded-full text-[#D4AF37]"
-                          >
-                            <HiChevronRight />
-                          </button>
-                        </div>
-                        <div className="grid grid-cols-7 gap-1 text-center">
-                          {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, idx) => (
-                            <div key={idx} className="text-[10px] font-black text-[#D4AF37]/50 p-2">
-                              {d}
-                            </div>
-                          ))}
-                          {renderCalendar()}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-4 relative" ref={timeRef}>
-                    <label className="text-xs uppercase tracking-[0.3em] text-[#D4AF37]/70 font-black block">
-                      Sanctuary Hour (10:00 — 23:00)
-                    </label>
-                    <button
-                      type="button"
-                      className="w-full flex items-center justify-between border-b border-[#D4AF37]/25 py-4 cursor-pointer hover:border-[#D4AF37]/60 text-left"
-                      onClick={() => {
-                        setIsTimePickerOpen((o) => !o);
-                        setIsCalendarOpen(false);
-                      }}
-                    >
-                      <span className={`text-2xl font-body ${formData.time ? 'text-white' : 'text-white/25'}`}>
-                        {formData.time || 'Choose Hour'}
-                      </span>
-                      <HiClock className="text-[#D4AF37] text-3xl" />
-                    </button>
-                    {isTimePickerOpen && (
-                      <div className="absolute top-full right-0 mt-4 w-full max-w-[288px] sm:w-72 calendar-glass p-4 sm:p-6 rounded-3xl shadow-2xl z-[100]">
-                        {renderTimePicker()}
-                      </div>
-                    )}
-                  </div>
+                <div>
+                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block mb-2">
+                    Phone Number
+                  </label>
+                  <input
+                    name="contact_number"
+                    value={formData.contact_number}
+                    onChange={handleChange}
+                    maxLength={15}
+                    className="w-full bg-transparent border-b border-[#1C1917]/25 py-3 text-base text-[#1C1917] focus:border-[#1C1917] focus:ring-0 outline-none tabular-nums"
+                    placeholder="+91 98765 43210"
+                    type="tel"
+                    required
+                  />
                 </div>
-              )}
+              </div>
+            )}
 
-              {currentStep === 2 && (
-                <div className="space-y-8 animate-fade-in relative z-40">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                    <div className="space-y-3 relative" ref={guestRef}>
-                      <label className="text-xs uppercase tracking-[0.3em] text-[#D4AF37]/70 font-black block">
-                        Connoisseur Count
-                      </label>
-                      <button
-                        type="button"
-                        className="w-full flex items-center justify-between border-b border-[#D4AF37]/25 py-4 text-left"
-                        onClick={() => setIsGuestOpen((o) => !o)}
-                      >
-                        <span className={`text-xl font-body ${formData.guests ? 'text-white' : 'text-white/25'}`}>
-                          {formData.guests
-                            ? guestOptions.find((o) => o.value === formData.guests)?.label
-                            : 'Select Party Size'}
+            {currentStep === 1 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-50">
+                <div className="space-y-2 relative" ref={calendarRef}>
+                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block">
+                    Date
+                  </label>
+                  <button
+                    type="button"
+                    className="w-full flex items-center justify-between border-b border-[#1C1917]/25 py-3 text-left"
+                    onClick={() => {
+                      setIsCalendarOpen((o) => !o);
+                      setIsTimePickerOpen(false);
+                    }}
+                  >
+                    <span className={formData.date ? 'text-[#1C1917]' : 'text-[#1C1917]/40'}>
+                      {formData.date ? formatReadableLocalDate(formData.date) : 'Choose Date'}
+                    </span>
+                    <span className="material-symbols-outlined text-lg text-[#1C1917]/60">calendar_today</span>
+                  </button>
+                  {availability && (
+                    <p className="text-[11px] text-[#1C1917]/65 pt-1">
+                      {availability.is_available
+                        ? `${availability.available} tables available`
+                        : 'This date is fully booked. Choose another date.'}
+                    </p>
+                  )}
+                  {isCalendarOpen && (
+                    <div className="absolute top-full left-0 mt-2 w-full max-w-[300px] sm:w-72 bg-[#F5F2EB] border border-[#1C1917]/25 p-4 z-[100]">
+                      <div className="flex items-center justify-between mb-4">
+                        <button
+                          type="button"
+                          aria-label="Previous month"
+                          onClick={() => changeMonth(-1)}
+                          className="p-1 text-[#1C1917]"
+                        >
+                          <span className="material-symbols-outlined text-lg">chevron_left</span>
+                        </button>
+                        <span className="text-xs uppercase tracking-[0.16em]">
+                          {viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
                         </span>
-                        <HiChevronRight className={`text-[#D4AF37] text-2xl transition-transform ${isGuestOpen ? 'rotate-90' : ''}`} />
-                      </button>
-                      {isGuestOpen && (
-                        <div className="absolute top-full left-0 right-0 mt-2 calendar-glass p-3 rounded-2xl z-[100] shadow-2xl">
-                          {guestOptions.map((opt) => (
-                            <button
-                              type="button"
-                              key={opt.value}
-                              className="w-full text-left p-4 text-white/80 hover:bg-[#D4AF37]/15 hover:text-white rounded-xl font-body text-lg"
-                              onClick={() => handleSelectOption('guests', opt.value)}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
-                      )}
+                        <button
+                          type="button"
+                          aria-label="Next month"
+                          onClick={() => changeMonth(1)}
+                          className="p-1 text-[#1C1917]"
+                        >
+                          <span className="material-symbols-outlined text-lg">chevron_right</span>
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-7 gap-1 text-center">
+                        {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, idx) => (
+                          <div key={idx} className="text-[10px] text-[#1C1917]/45 p-1">
+                            {d}
+                          </div>
+                        ))}
+                        {renderCalendar()}
+                      </div>
                     </div>
+                  )}
+                </div>
 
-                    <div className="space-y-3 relative" ref={scopeRef}>
-                      <label className="text-xs uppercase tracking-[0.3em] text-[#D4AF37]/70 font-black block">
-                        Reservation Scope
-                      </label>
-                      <button
-                        type="button"
-                        className="w-full flex items-center justify-between border-b border-[#D4AF37]/25 py-4 text-left"
-                        onClick={() => setIsScopeOpen((o) => !o)}
-                      >
-                        <span className={`text-xl font-body ${formData.scope ? 'text-white' : 'text-white/25'}`}>
-                          {formData.scope
-                            ? scopeOptions.find((o) => o.value === formData.scope)?.label
-                            : 'Select Scope'}
-                        </span>
-                        <HiChevronRight className={`text-[#D4AF37] text-2xl transition-transform ${isScopeOpen ? 'rotate-90' : ''}`} />
-                      </button>
-                      {isScopeOpen && (
-                        <div className="absolute top-full left-0 right-0 mt-2 calendar-glass p-3 rounded-2xl z-[100] shadow-2xl">
-                          {scopeOptions.map((opt) => (
-                            <button
-                              type="button"
-                              key={opt.value}
-                              className="w-full text-left p-4 text-white/80 hover:bg-[#D4AF37]/15 hover:text-white rounded-xl font-body text-lg"
-                              onClick={() => handleSelectOption('scope', opt.value)}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
-                      )}
+                <div className="space-y-2 relative" ref={timeRef}>
+                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block">
+                    Time (10:00 – 23:00)
+                  </label>
+                  <button
+                    type="button"
+                    className="w-full flex items-center justify-between border-b border-[#1C1917]/25 py-3 text-left"
+                    onClick={() => {
+                      setIsTimePickerOpen((o) => !o);
+                      setIsCalendarOpen(false);
+                    }}
+                  >
+                    <span className={formData.time ? 'text-[#1C1917]' : 'text-[#1C1917]/40'}>
+                      {formData.time || 'Choose Time'}
+                    </span>
+                    <span className="material-symbols-outlined text-lg text-[#1C1917]/60">schedule</span>
+                  </button>
+                  {isTimePickerOpen && (
+                    <div className="absolute top-full right-0 mt-2 w-full max-w-[260px] sm:w-64 bg-[#F5F2EB] border border-[#1C1917]/25 p-4 z-[100]">
+                      {renderTimePicker()}
                     </div>
-                  </div>
+                  )}
+                </div>
+              </div>
+            )}
 
-                  <div className="space-y-3 relative" ref={occasionRef}>
-                    <label className="text-xs uppercase tracking-[0.3em] text-[#D4AF37]/70 font-black block">
-                      The Occasion
+            {currentStep === 2 && (
+              <div className="space-y-6 relative z-40">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="relative" ref={guestRef}>
+                    <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block mb-2">
+                      Party Size
                     </label>
                     <button
                       type="button"
-                      className="w-full flex items-center justify-between border-b border-[#D4AF37]/25 py-4 text-left"
-                      onClick={() => setIsOccasionOpen((o) => !o)}
+                      className="w-full flex items-center justify-between border-b border-[#1C1917]/25 py-3 text-left"
+                      onClick={() => setIsGuestOpen((o) => !o)}
                     >
-                      <span className={`text-xl font-body ${formData.occasion ? 'text-white' : 'text-white/25'}`}>
-                        {formData.occasion
-                          ? occasionOptions.find((o) => o.value === formData.occasion)?.label
-                          : 'Define Occasion'}
+                      <span className={formData.guests ? 'text-[#1C1917]' : 'text-[#1C1917]/40'}>
+                        {formData.guests
+                          ? guestOptions.find((o) => o.value === formData.guests)?.label
+                          : 'Select guests'}
                       </span>
-                      <HiChevronRight className={`text-[#D4AF37] text-2xl transition-transform ${isOccasionOpen ? 'rotate-90' : ''}`} />
+                      <span className="material-symbols-outlined text-lg text-[#1C1917]/60">expand_more</span>
                     </button>
-                    {isOccasionOpen && (
-                      <div className="absolute top-full left-0 right-0 mt-2 calendar-glass p-3 rounded-2xl z-[100] shadow-2xl">
-                        {occasionOptions.map((opt) => (
+                    {isGuestOpen && (
+                      <div className="absolute top-full left-0 right-0 mt-1 bg-[#F5F2EB] border border-[#1C1917]/25 z-[100]">
+                        {guestOptions.map((opt) => (
                           <button
                             type="button"
                             key={opt.value}
-                            className="w-full text-left p-4 text-white/80 hover:bg-[#D4AF37]/15 hover:text-white rounded-xl font-body text-lg"
-                            onClick={() => handleSelectOption('occasion', opt.value)}
+                            className="w-full text-left px-4 py-3 text-sm hover:bg-[#1C1917]/5"
+                            onClick={() => handleSelectOption('guests', opt.value)}
                           >
                             {opt.label}
                           </button>
@@ -633,90 +535,123 @@ export default function Reservation() {
                     )}
                   </div>
 
-                  <div className="space-y-3">
-                    <label className="text-xs uppercase tracking-[0.3em] text-[#D4AF37]/70 font-black block">
-                      Archival Notes
+                  <div className="relative" ref={scopeRef}>
+                    <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block mb-2">
+                      Seating Scope
                     </label>
-                    <textarea
-                      name="notes"
-                      value={formData.notes}
-                      onChange={handleChange}
-                      className="w-full bg-transparent border-b border-[#D4AF37]/25 py-3 text-xl font-body text-white focus:border-[#D4AF37] outline-none placeholder-white/20 resize-none"
-                      placeholder="Special requirements..."
-                      rows="2"
-                    />
+                    <button
+                      type="button"
+                      className="w-full flex items-center justify-between border-b border-[#1C1917]/25 py-3 text-left"
+                      onClick={() => setIsScopeOpen((o) => !o)}
+                    >
+                      <span className={formData.scope ? 'text-[#1C1917]' : 'text-[#1C1917]/40'}>
+                        {formData.scope
+                          ? scopeOptions.find((o) => o.value === formData.scope)?.label
+                          : 'Select seating'}
+                      </span>
+                      <span className="material-symbols-outlined text-lg text-[#1C1917]/60">expand_more</span>
+                    </button>
+                    {isScopeOpen && (
+                      <div className="absolute top-full left-0 right-0 mt-1 bg-[#F5F2EB] border border-[#1C1917]/25 z-[100]">
+                        {scopeOptions.map((opt) => (
+                          <button
+                            type="button"
+                            key={opt.value}
+                            className="w-full text-left px-4 py-3 text-sm hover:bg-[#1C1917]/5"
+                            onClick={() => handleSelectOption('scope', opt.value)}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
-              )}
 
-              {currentStep === 3 && (
-                <div className="space-y-10 animate-fade-in">
-                  <div className="flex flex-col md:flex-row gap-12">
-                    <div className="flex-1 space-y-6 border-l border-[#D4AF37]/25 pl-6">
-                      <div>
-                        <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4AF37]/60 font-black">
-                          Authorized Patron
-                        </span>
-                        <h4 className="text-3xl font-headline font-black text-white mt-1">
-                          {formData.patron_name || 'N/A'}
-                        </h4>
-                      </div>
-                      <div>
-                        <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4AF37]/60 font-black">
-                          Secure Line
-                        </span>
-                        <p className="text-xl font-body text-white/80 mt-1">
-                          {formData.contact_number || 'N/A'}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex-1 space-y-6 border-l border-[#D4AF37]/25 pl-6">
-                      <div>
-                        <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4AF37]/60 font-black">
-                          Chronological Slot
-                        </span>
-                        <h4 className="text-2xl font-body font-bold text-white uppercase tracking-wider mt-1">
-                          {formatReadableLocalDate(formData.date) || 'N/A'}
-                          <span className="text-[#D4AF37] mx-2">@</span>
-                          {formData.time || 'N/A'}
-                        </h4>
-                      </div>
-                      <p className="text-xl font-body text-white/80">
-                        {guestOptions.find((o) => o.value === formData.guests)?.label || 'N/A'}
-                        <span className="text-[#D4AF37]/40 mx-2">—</span>
-                        {scopeOptions.find((o) => o.value === formData.scope)?.label || 'Standard'}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="pt-8 border-t border-white/10">
-                    <span className="text-[10px] uppercase tracking-[0.4em] text-[#D4AF37]/60 font-black block mb-3">
-                      Purpose of the Visit
+                <div className="relative" ref={occasionRef}>
+                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block mb-2">
+                    Occasion
+                  </label>
+                  <button
+                    type="button"
+                    className="w-full flex items-center justify-between border-b border-[#1C1917]/25 py-3 text-left"
+                    onClick={() => setIsOccasionOpen((o) => !o)}
+                  >
+                    <span className={formData.occasion ? 'text-[#1C1917]' : 'text-[#1C1917]/40'}>
+                      {formData.occasion
+                        ? occasionOptions.find((o) => o.value === formData.occasion)?.label
+                        : 'Select occasion'}
                     </span>
-                    <div className="p-6 bg-white/[0.03] border border-white/10 rounded-2xl italic text-white/70 text-lg">
-                      &quot;{formData.notes || 'Standard archival visit.'}&quot;
-                    </div>
-                  </div>
-
-                  {status.error && (
-                    <div className="p-4 bg-red-950/60 border border-red-500/40 text-red-200 text-sm text-center rounded-lg">
-                      {status.error}
+                    <span className="material-symbols-outlined text-lg text-[#1C1917]/60">expand_more</span>
+                  </button>
+                  {isOccasionOpen && (
+                    <div className="absolute top-full left-0 right-0 mt-1 bg-[#F5F2EB] border border-[#1C1917]/25 z-[100]">
+                      {occasionOptions.map((opt) => (
+                        <button
+                          type="button"
+                          key={opt.value}
+                          className="w-full text-left px-4 py-3 text-sm hover:bg-[#1C1917]/5"
+                          onClick={() => handleSelectOption('occasion', opt.value)}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
                     </div>
                   )}
                 </div>
-              )}
-            </div>
 
-            <div className="flex items-center justify-between mt-12 pt-8 border-t border-white/10">
+                <div>
+                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block mb-2">
+                    Dietary or Seating Notes
+                  </label>
+                  <textarea
+                    name="notes"
+                    value={formData.notes}
+                    onChange={handleChange}
+                    className="w-full bg-transparent border border-[#1C1917]/20 p-3 text-sm text-[#1C1917] focus:border-[#1C1917] focus:ring-0 outline-none resize-none"
+                    placeholder="Optional notes..."
+                    rows="2"
+                  />
+                </div>
+              </div>
+            )}
+
+            {currentStep === 3 && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 border-b border-[#1C1917]/12 pb-6 text-sm">
+                  <div>
+                    <span className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/50 block">Patron</span>
+                    <p className="font-headline text-2xl mt-1">{formData.patron_name}</p>
+                    <p className="text-[#1C1917]/65 tabular-nums">{formData.contact_number}</p>
+                  </div>
+                  <div>
+                    <span className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/50 block">Appointment</span>
+                    <p className="font-headline text-2xl mt-1">
+                      {formatReadableLocalDate(formData.date)} · {formData.time}
+                    </p>
+                    <p className="text-[#1C1917]/65">
+                      {guestOptions.find((o) => o.value === formData.guests)?.label} ·{' '}
+                      {scopeOptions.find((o) => o.value === formData.scope)?.label}
+                    </p>
+                  </div>
+                </div>
+                {formData.notes && (
+                  <p className="text-sm text-[#1C1917]/75">Notes: {formData.notes}</p>
+                )}
+                {status.error && (
+                  <div className="p-4 border border-[#1C1917] text-xs">{status.error}</div>
+                )}
+              </div>
+            )}
+
+            <div className="flex items-center justify-between pt-6 border-t border-[#1C1917]/12">
               <button
                 type="button"
                 onClick={prevStep}
                 disabled={currentStep === 0}
-                className={`flex items-center gap-3 text-xs font-black uppercase tracking-[0.35em] transition-all hover:text-[#D4AF37] disabled:opacity-0 ${currentStep === 0 ? 'pointer-events-none' : ''
-                  }`}
+                className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/70 hover:text-[#1C1917] disabled:opacity-0"
               >
-                <HiArrowLeft className="text-xl" /> Regress
+                ← Back
               </button>
 
               {currentStep === steps.length - 1 ? (
@@ -724,66 +659,62 @@ export default function Reservation() {
                   type="button"
                   onClick={handleSubmit}
                   disabled={status.loading}
-                  className="px-12 py-5 bg-[#D4AF37] text-black font-black text-xs uppercase tracking-[0.35em] hover:bg-white transition-all disabled:opacity-50"
+                  className="px-8 py-3.5 bg-[#1C1917] text-[#F5F2EB] text-[11px] uppercase tracking-[0.18em] disabled:opacity-40"
                 >
-                  {status.loading ? 'Recording Entry...' : 'Etch Final Ledger'}
+                  {status.loading ? 'Confirming...' : 'Confirm Reservation'}
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={nextStep}
                   disabled={!isStepValid()}
-                  className={`flex items-center gap-3 text-xs font-black uppercase tracking-[0.35em] transition-all ${isStepValid() ? 'text-[#D4AF37] hover:scale-105' : 'text-white/15 pointer-events-none'
-                    }`}
+                  className="px-8 py-3.5 bg-[#1C1917] text-[#F5F2EB] text-[11px] uppercase tracking-[0.18em] disabled:opacity-25"
                 >
-                  Next Phase <HiArrowRight className="text-xl" />
+                  Continue →
                 </button>
               )}
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Check or Cancel Existing Booking by Code */}
-      <div className="relative z-20 w-full max-w-4xl mt-12">
-        <div className="journey-card p-6 md:p-8 rounded-2xl">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* Existing Reservation Lookup */}
+        <section className="mt-14 border border-[#1C1917]/15 p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h3 className="font-headline text-xl text-[#D4AF37] font-bold">
-                Track or Modify an Existing Entry
-              </h3>
-              <p className="text-xs text-white/55 mt-1">
+              <h3 className="font-headline text-2xl font-normal">Manage Existing Booking</h3>
+              <p className="text-xs text-[#1C1917]/55 mt-1">
                 Enter your confirmation code (e.g. HB1234) to check status or cancel.
               </p>
             </div>
-            <form onSubmit={handleLookupReservation} className="flex gap-2 w-full md:w-auto">
+            <form onSubmit={handleLookupReservation} className="flex gap-2">
               <input
                 type="text"
                 value={lookupCode}
                 onChange={(e) => setLookupCode(e.target.value)}
                 placeholder="HB1234"
                 aria-label="Reservation confirmation code"
-                className="bg-black/40 border border-white/15 px-4 py-2.5 text-sm text-white uppercase tracking-widest focus:border-[#D4AF37] focus:outline-none w-40"
+                className="bg-transparent border border-[#1C1917]/25 px-3 py-2 text-sm uppercase tracking-widest w-36 focus:border-[#1C1917] focus:ring-0"
               />
               <button
                 type="submit"
                 disabled={lookupLoading || !lookupCode.trim()}
-                className="px-5 py-2.5 bg-[#D4AF37] text-black text-xs font-black uppercase tracking-widest hover:bg-white transition-colors disabled:opacity-50"
+                className="px-5 py-2 bg-[#1C1917] text-[#F5F2EB] text-[11px] uppercase tracking-[0.16em] disabled:opacity-40"
               >
                 {lookupLoading ? 'Checking...' : 'Lookup'}
               </button>
             </form>
           </div>
-          {lookupError && <p className="text-red-400 text-xs mt-3">{lookupError}</p>}
+
+          {lookupError && <p className="text-xs text-[#1C1917] underline mt-3">{lookupError}</p>}
+
           {lookupResult && (
-            <div className="mt-4 pt-4 border-t border-white/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-sm">
-              <div className="space-y-1">
-                <p className="text-white font-bold">
-                  {lookupResult.patron_name} •{' '}
-                  <span className="text-[#D4AF37] uppercase">{lookupResult.status}</span>
+            <div className="mt-5 pt-5 border-t border-[#1C1917]/12 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-sm">
+              <div>
+                <p className="font-medium">
+                  {lookupResult.patron_name} · <span className="uppercase">{lookupResult.status}</span>
                 </p>
-                <p className="text-white/60 text-xs">
-                  {formatReadableLocalDate(lookupResult.date)} • {lookupResult.time_or_duration} • {lookupResult.guests} guests
+                <p className="text-xs text-[#1C1917]/60 mt-0.5">
+                  {formatReadableLocalDate(lookupResult.date)} · {lookupResult.time_or_duration} · {lookupResult.guests} guests
                 </p>
               </div>
               {lookupResult.status !== 'cancelled' && lookupResult.status !== 'completed' && (
@@ -791,14 +722,14 @@ export default function Reservation() {
                   type="button"
                   disabled={lookupLoading}
                   onClick={handleCancelByCode}
-                  className="px-4 py-2 border border-red-500/40 text-red-300 hover:bg-red-900/30 text-xs uppercase tracking-widest font-bold"
+                  className="px-4 py-2 border border-[#1C1917]/30 hover:bg-[#1C1917] hover:text-[#F5F2EB] text-[10px] uppercase tracking-[0.16em] transition-colors"
                 >
-                  Cancel Reservation
+                  Cancel Booking
                 </button>
               )}
             </div>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

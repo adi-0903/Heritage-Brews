@@ -24,25 +24,26 @@ export default function CartDrawer() {
       <div className="cart-overlay" onClick={() => setIsOpen(false)} />
       <aside className="cart-drawer" aria-label="Shopping Bag">
         <div className="cart-drawer__header">
-          <h3 className="cart-drawer__title">
-            <span>🧺</span> Your Tokri
-          </h3>
-          <span className="cart-drawer__count">{totalItems} items</span>
+          <div className="flex items-baseline gap-3">
+            <h3 className="cart-drawer__title">Your Selection</h3>
+            <span className="cart-drawer__count">{totalItems} items</span>
+          </div>
           <button
             type="button"
             aria-label="Close basket"
             className="cart-drawer__close"
             onClick={() => setIsOpen(false)}
           >
-            ✕
+            <span className="material-symbols-outlined text-xl">close</span>
           </button>
         </div>
 
         {items.length === 0 ? (
           <div className="cart-drawer__empty">
-            <span className="cart-drawer__empty-icon">🍂</span>
-            <p>Your basket is empty</p>
-            <p className="cart-drawer__empty-sub">Add some chai to get started!</p>
+            <p className="font-headline text-2xl text-[#1C1917] mb-2">Your bag is empty</p>
+            <p className="text-xs uppercase tracking-[0.16em] text-[#1C1917]/45">
+              Select a brew, curation, or roast to begin.
+            </p>
           </div>
         ) : (
           <>
@@ -53,24 +54,22 @@ export default function CartDrawer() {
                 return (
                   <div key={key} className="cart-item">
                     <div className="cart-item__info">
-                      {item.image ? (
+                      {item.image && (
                         <div className="cart-item__img-wrapper">
                           <img
                             src={resolveImageSrc(item.image)}
                             alt={item.name}
                             loading="lazy"
                             decoding="async"
-                            width="70"
-                            height="70"
+                            width="64"
+                            height="64"
                             className="cart-item__img"
                           />
                         </div>
-                      ) : (
-                        <span className="cart-item__emoji">{item.emoji || '🍵'}</span>
                       )}
-                      <div>
+                      <div className="min-w-0">
                         <p className="cart-item__name">{item.name}</p>
-                        <p className="cart-item__price">₹{price.toLocaleString('en-IN')}</p>
+                        <p className="cart-item__price tabular-nums">₹{price.toLocaleString('en-IN')}</p>
                       </div>
                     </div>
                     <div className="cart-item__controls">
@@ -81,7 +80,7 @@ export default function CartDrawer() {
                       >
                         −
                       </button>
-                      <span>{item.qty}</span>
+                      <span className="tabular-nums">{item.qty}</span>
                       {item.type !== 'membership' && (
                         <button
                           type="button"
@@ -98,7 +97,7 @@ export default function CartDrawer() {
                       className="cart-item__remove"
                       onClick={() => removeItem(key)}
                     >
-                      🗑
+                      <span className="material-symbols-outlined text-[18px]">close</span>
                     </button>
                   </div>
                 );
@@ -106,45 +105,26 @@ export default function CartDrawer() {
             </div>
 
             <div className="cart-drawer__footer">
-              <div
-                className="cart-drawer__subtotal"
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  fontSize: '0.9rem',
-                  color: 'rgba(255,255,255,0.6)',
-                  marginBottom: '4px',
-                }}
-              >
+              <div className="flex justify-between text-xs uppercase tracking-[0.14em] text-[#1C1917]/55 mb-2">
                 <span>Subtotal</span>
-                <span>₹{rawTotal.toLocaleString('en-IN')}</span>
+                <span className="tabular-nums">₹{rawTotal.toLocaleString('en-IN')}</span>
               </div>
               {savings > 0 && (
-                <div
-                  className="cart-drawer__discount"
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    fontSize: '0.9rem',
-                    color: '#F4C430',
-                    fontWeight: 'bold',
-                    marginBottom: '12px',
-                  }}
-                >
-                  <span>Lineage Discount ({Math.round(discountRate * 100)}%)</span>
-                  <span>−₹{savings.toLocaleString('en-IN')}</span>
+                <div className="flex justify-between text-xs uppercase tracking-[0.14em] text-[#1C1917] mb-3">
+                  <span>Lineage Privilege ({Math.round(discountRate * 100)}%)</span>
+                  <span className="tabular-nums">−₹{savings.toLocaleString('en-IN')}</span>
                 </div>
               )}
               <div className="cart-drawer__total">
-                <span>Total Investment</span>
-                <span className="cart-drawer__total-price">₹{totalPrice.toLocaleString('en-IN')}</span>
+                <span>Total</span>
+                <span className="cart-drawer__total-price tabular-nums">₹{totalPrice.toLocaleString('en-IN')}</span>
               </div>
               <p className="cart-drawer__delivery-note">
-                🌿 Complimentary delivery on orders ₹600+ & all Gift Hampers
+                Complimentary courier delivery on orders ₹600+ and gift curations.
               </p>
               <Link
                 to="/checkout"
-                className="btn btn-primary btn-lg cart-drawer__checkout"
+                className="cart-drawer__checkout"
                 onClick={() => setIsOpen(false)}
               >
                 Proceed to Checkout

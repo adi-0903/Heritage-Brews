@@ -9,6 +9,7 @@ export default function Menu() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [addedId, setAddedId] = useState(null);
+  const [activeCategory, setActiveCategory] = useState('all');
 
   const fetchMenuData = useCallback(async () => {
     try {
@@ -22,7 +23,7 @@ export default function Menu() {
       setError(null);
     } catch (err) {
       console.error('Menu loading failed:', err);
-      setError('The Royal Kitchen is currently preparing. Please try again shortly.');
+      setError('Unable to load the menu right now. Please try again shortly.');
       setCategories([]);
     } finally {
       setLoading(false);
@@ -41,156 +42,152 @@ export default function Menu() {
     }, 1200);
   };
 
+  const visibleCategories =
+    activeCategory === 'all'
+      ? categories
+      : categories.filter((c) => String(c.id) === String(activeCategory));
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#120e0a] flex items-center justify-center">
-        <div className="text-[#F4C430] font-headline text-2xl animate-pulse italic">
-          Opening the Ledger of Offerings...
-        </div>
+      <div className="min-h-screen bg-[#F5F2EB] flex items-center justify-center">
+        <p className="text-xs uppercase tracking-[0.22em] text-[#1C1917]/60">
+          Loading offerings...
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="bg-[#120e0a] min-h-screen relative text-[#e5e2d8] font-serif">
-      {/* Subtle Ambient Texture */}
-      <div className="absolute inset-0 pointer-events-none indian-pattern-bg z-0" />
-
-      {/* Menu Header Hero */}
-      <section className="h-[70vh] relative flex items-center justify-center overflow-hidden border-b-[12px] border-double border-[#F4C430]/20 max-h-[760px]">
-        <div className="absolute inset-0 z-0">
-          <img
-            className="w-full h-full object-cover"
-            src="/images/premium_menu_hero.webp"
-            alt="Masala chai pouring"
-            fetchPriority="high"
-            decoding="async"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1a1510]/90 via-transparent to-[#1a1510]/60" />
-        </div>
-
-        <div className="relative z-10 text-center px-8 py-14 mt-16 max-w-4xl bg-[#120e0a]/75 backdrop-blur-md border border-[#F4C430]/30 shadow-[0_30px_60px_rgba(0,0,0,0.6)]">
-          <div className="absolute -inset-4 border-[6px] border-double border-[#F4C430]/20 pointer-events-none" />
-          <span className="text-[#F4C430] font-headline text-lg md:text-xl tracking-[0.4em] uppercase mb-6 font-bold border-b border-[#F4C430]/20 pb-4 inline-block px-8">
-            The Ledger of Offerings
-          </span>
-          <h1 className="text-5xl md:text-8xl font-headline text-[#e5e2d8] font-bold tracking-tighter mb-6">
-            The Royal Menu
+    <div className="bg-[#F5F2EB] min-h-screen text-[#1C1917] font-body pt-32 pb-28">
+      {/* Header */}
+      <header className="max-w-screen-xl mx-auto px-6 sm:px-10 pb-12 border-b border-[#1C1917]/15">
+        <p className="text-[11px] uppercase tracking-[0.24em] text-[#1C1917]/50 mb-4">
+          Daily Offerings
+        </p>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <h1 className="font-headline text-5xl sm:text-7xl font-normal tracking-tight leading-none">
+            Teas, Roasts &amp; Sweets
           </h1>
-          <p className="text-lg md:text-xl px-4 md:px-0 text-[#c4b5a2] font-body italic leading-relaxed">
-            From the misty hills of Darjeeling to the shade-grown estates of Coorg.
-            <br /> Select your brews and royal accompaniments below.
+          <p className="text-sm text-[#1C1917]/65 max-w-md leading-relaxed">
+            Small-batch Darjeeling leaves, shade-grown Coorg coffee, and traditional confections prepared fresh each morning.
           </p>
         </div>
-        <div className="absolute bottom-0 left-0 w-full h-12 bg-gradient-to-t from-[#120e0a] to-transparent z-20" />
-      </section>
+
+        {/* Category Filter Tabs */}
+        {categories.length > 0 && (
+          <div className="flex flex-wrap gap-3 mt-10">
+            <button
+              type="button"
+              onClick={() => setActiveCategory('all')}
+              className={`px-4 py-2 text-[11px] uppercase tracking-[0.18em] border transition-colors ${
+                activeCategory === 'all'
+                  ? 'bg-[#1C1917] text-[#F5F2EB] border-[#1C1917]'
+                  : 'border-[#1C1917]/20 text-[#1C1917]/70 hover:border-[#1C1917]'
+              }`}
+            >
+              All
+            </button>
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveCategory(cat.id)}
+                className={`px-4 py-2 text-[11px] uppercase tracking-[0.18em] border transition-colors ${
+                  String(activeCategory) === String(cat.id)
+                    ? 'bg-[#1C1917] text-[#F5F2EB] border-[#1C1917]'
+                    : 'border-[#1C1917]/20 text-[#1C1917]/70 hover:border-[#1C1917]'
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
 
       {/* Error State */}
       {error && (
-        <div className="max-w-xl mx-auto mt-16 p-8 border border-red-900/50 bg-red-900/10 text-center text-[#c4b5a2] font-body italic space-y-4">
-          <p>{error}</p>
+        <div className="max-w-lg mx-auto mt-16 p-8 border border-[#1C1917]/20 text-center space-y-4">
+          <p className="text-sm text-[#1C1917]/75">{error}</p>
           <button
             type="button"
             onClick={fetchMenuData}
-            className="px-6 py-2 border border-[#F4C430]/40 text-[#F4C430] text-xs uppercase tracking-widest hover:bg-[#F4C430] hover:text-[#120e0a] transition-colors"
+            className="px-6 py-2.5 bg-[#1C1917] text-[#F5F2EB] text-[11px] uppercase tracking-[0.18em]"
           >
             Retry
           </button>
         </div>
       )}
 
-      {/* Menu Categories Container */}
-      <section className="py-24 px-8 max-w-screen-xl mx-auto space-y-24 relative z-10">
-        {categories.map((category) => (
+      {/* Categories List */}
+      <section className="max-w-screen-xl mx-auto px-6 sm:px-10 pt-16 space-y-20">
+        {visibleCategories.map((category) => (
           <div key={category.id}>
-            <div className="flex items-center gap-6 mb-12 border-b border-[#F4C430]/20 pb-4">
-              <span className="material-symbols-outlined text-4xl text-[#F4C430]">
-                {category.icon || 'star'}
-              </span>
-              <h2 className="text-3xl md:text-5xl font-headline font-bold text-[#e5e2d8]">
+            <div className="flex items-baseline justify-between border-b border-[#1C1917]/15 pb-4 mb-10">
+              <h2 className="font-headline text-3xl sm:text-4xl font-normal text-[#1C1917]">
                 {category.name}
               </h2>
+              <span className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/45 tabular-nums">
+                {category.products?.length || 0} selections
+              </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-              {category.products &&
-                category.products.map((product) => {
-                  const outOfStock = product.stock_quantity === 0;
-                  const justAdded = addedId === product.id;
-                  return (
-                    <div key={product.id} className="flex gap-6 group">
-                      <div className="w-32 h-32 flex-shrink-0 relative overflow-hidden rounded-sm shadow-md border border-[#F4C430]/10 bg-[#1a1510]">
-                        <img
-                          src={resolveImageSrc(product.image)}
-                          alt={product.name}
-                          loading="lazy"
-                          decoding="async"
-                          width="128"
-                          height="128"
-                          className={`w-full h-full object-cover transition-transform duration-500 ${outOfStock
-                            ? 'grayscale brightness-[0.2] opacity-50 scale-95'
-                            : 'group-hover:scale-110'
-                            }`}
-                          onError={(e) => {
-                            e.currentTarget.src = '/images/loose_tea_leaves.webp';
-                          }}
-                        />
-                        {outOfStock && (
-                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none bg-black/45">
-                            <div className="border-y border-[#F4C430]/40 text-[#F4C430] text-[10px] font-black px-4 py-1.5 uppercase tracking-[0.3em] transform -rotate-12 bg-black/75">
-                              Archived
-                            </div>
-                          </div>
-                        )}
-                      </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+              {category.products?.map((product) => {
+                const outOfStock = product.stock_quantity === 0;
+                const justAdded = addedId === product.id;
 
-                      <div className="flex-1 flex flex-col justify-between">
-                        <div className="flex-grow">
-                          <div className="flex justify-between items-start mb-2 gap-3">
-                            <h3
-                              className={`font-headline text-xl transition-colors duration-300 ${outOfStock ? 'text-[#e5e2d8]/30' : 'text-[#e5e2d8]'
-                                }`}
-                            >
-                              {product.name}
-                            </h3>
-                            <span
-                              className={`font-serif whitespace-nowrap transition-colors duration-300 ${outOfStock ? 'text-[#F4C430]/20' : 'text-[#F4C430]'
-                                }`}
-                            >
-                              ₹{product.price}
-                            </span>
-                          </div>
-                          <p
-                            className={`text-sm font-serif line-clamp-2 transition-colors duration-300 ${outOfStock ? 'text-[#c4b5a2]/20' : 'text-[#c4b5a2]'
-                              }`}
-                          >
-                            {product.description}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleAdd(product)}
-                          disabled={outOfStock}
-                          className={`self-start mt-4 border px-5 py-2 text-xs uppercase tracking-widest font-bold transition-all flex items-center gap-2 ${outOfStock
-                            ? 'bg-red-950/60 border-red-500/40 text-red-200 cursor-not-allowed'
-                            : justAdded
-                              ? 'bg-[#F4C430] border-[#F4C430] text-[#120e0a]'
-                              : 'bg-[#120e0a] border-[#F4C430]/30 text-[#e5e2d8] hover:bg-[#F4C430] hover:text-[#120e0a]'
-                            }`}
-                        >
-                          <span className="material-symbols-outlined text-[16px]">
-                            {outOfStock ? 'lock' : justAdded ? 'check' : 'add_shopping_cart'}
-                          </span>
-                          {outOfStock
-                            ? 'ARCHIVE LOCKED'
-                            : justAdded
-                              ? 'ADDED TO BASKET'
-                              : 'ADD TO COLLECTION'}
-                        </button>
-                      </div>
+                return (
+                  <div
+                    key={product.id}
+                    className="flex gap-5 pb-8 border-b border-[#1C1917]/10 items-start"
+                  >
+                    <div className="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 border border-[#1C1917]/12 bg-[#1C1917]/[0.03] overflow-hidden">
+                      <img
+                        src={resolveImageSrc(product.image)}
+                        alt={product.name}
+                        loading="lazy"
+                        decoding="async"
+                        width="112"
+                        height="112"
+                        className={`w-full h-full object-cover ${outOfStock ? 'grayscale opacity-40' : ''}`}
+                        onError={(e) => {
+                          e.currentTarget.src = '/images/loose_tea_leaves.webp';
+                        }}
+                      />
                     </div>
-                  );
-                })}
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex justify-between items-baseline gap-4 mb-1.5">
+                        <h3 className={`font-headline text-2xl font-normal ${outOfStock ? 'text-[#1C1917]/40' : 'text-[#1C1917]'}`}>
+                          {product.name}
+                        </h3>
+                        <span className={`font-body text-sm tabular-nums whitespace-nowrap ${outOfStock ? 'text-[#1C1917]/40' : 'text-[#1C1917]'}`}>
+                          ₹{product.price}
+                        </span>
+                      </div>
+                      <p className={`text-sm leading-relaxed line-clamp-2 mb-4 ${outOfStock ? 'text-[#1C1917]/35' : 'text-[#1C1917]/65'}`}>
+                        {product.description}
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() => handleAdd(product)}
+                        disabled={outOfStock}
+                        className={`px-4 py-2 text-[11px] uppercase tracking-[0.16em] border transition-colors ${
+                          outOfStock
+                            ? 'border-[#1C1917]/15 text-[#1C1917]/35 cursor-not-allowed'
+                            : justAdded
+                              ? 'bg-[#1C1917] text-[#F5F2EB] border-[#1C1917]'
+                              : 'border-[#1C1917]/30 text-[#1C1917] hover:bg-[#1C1917] hover:text-[#F5F2EB]'
+                        }`}
+                      >
+                        {outOfStock ? 'Sold Out' : justAdded ? 'Added' : 'Add to Bag'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         ))}

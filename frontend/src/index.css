@@ -3,104 +3,89 @@
 @tailwind utilities;
 
 :root {
-  --gold: #F4C430;
-  --royal-black: #120e0a;
-  --haveli-bg: #1a1510;
+  --canvas: #F5F2EB;
+  --ink: #1C1917;
+  --ink-muted: rgba(28, 25, 23, 0.62);
+  --ink-subtle: rgba(28, 25, 23, 0.38);
+  --hairline: rgba(28, 25, 23, 0.12);
 }
 
 html {
   font-size: 16px;
-  background-color: var(--royal-black);
+  background-color: var(--canvas);
+  color: var(--ink);
   scroll-behavior: smooth;
 }
 
 body {
-  font-family: 'Cormorant Garamond', 'Noto Serif', serif;
-  color: #fcf9ee;
-  background-color: var(--royal-black);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ink);
+  background-color: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
-.font-headline { font-family: 'Cinzel', serif; }
-.font-serif { font-family: 'Cormorant Garamond', serif; }
-.font-body { font-family: 'Noto Serif', serif; }
-.font-label { font-family: 'Montserrat', sans-serif; }
-.font-space { font-family: 'Space Grotesk', sans-serif; }
-.font-royal { font-family: 'Cinzel', serif; }
-.font-archive { font-family: 'Newsreader', serif; }
-.font-signature { font-family: 'Great Vibes', cursive; }
-.font-geometric { font-family: 'Inter', sans-serif; }
+::selection {
+  background-color: var(--ink);
+  color: var(--canvas);
+}
+
+/* Unified 2-font editorial system across the entire application */
+.font-headline,
+.font-serif,
+.font-royal,
+.font-archive,
+.font-signature {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-body,
+.font-label,
+.font-space,
+.font-geometric {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
 
 .material-symbols-outlined {
   font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
   color: inherit;
 }
 
-/* Lightweight shared ambient pattern (no expensive full-viewport mix-blend-mode) */
-.indian-pattern-bg {
-  background-image: url('/images/indian_pattern.webp');
-  background-size: 320px 320px;
-  opacity: 0.035;
-}
-
-.mughal-pattern {
-  background-image: radial-gradient(#e5e2d8 1px, transparent 1px);
-  background-size: 20px 20px;
+/* Intentional monochrome hairlines instead of ornamental patterns */
+.hb-hairline {
+  border-color: rgba(28, 25, 23, 0.12);
 }
 
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
-}
-
-@keyframes pulse-signal {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.55; transform: scale(0.9); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes spinSlow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
 .animate-shake {
-  animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
-}
-
-.animate-signal {
-  animation: pulse-signal 2s infinite ease-in-out;
+  animation: shake 0.35s cubic-bezier(.36,.07,.19,.97) both;
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.animate-spin-slow {
-  animation: spinSlow 24s linear infinite;
-}
-
-/* Custom Scrollbar for Heritage feel */
+/* Subtle scrollbar matching the 2-color editorial canvas */
 ::-webkit-scrollbar {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--royal-black);
+  background: var(--canvas);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(244, 196, 48, 0.2);
-  border-radius: 10px;
+  background: rgba(28, 25, 23, 0.18);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(244, 196, 48, 0.4);
+  background: rgba(28, 25, 23, 0.35);
 }

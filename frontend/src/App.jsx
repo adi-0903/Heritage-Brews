@@ -26,11 +26,11 @@ const AdminDashboard = lazy(() => import('./pages/Admin/AdminDashboard'));
 
 function PageLoader() {
   return (
-    <div className="min-h-screen bg-[#120e0a] flex items-center justify-center">
+    <div className="min-h-screen bg-[#F5F2EB] flex items-center justify-center">
       <div className="flex flex-col items-center gap-4">
-        <div className="w-10 h-10 border-2 border-[#F4C430]/30 border-t-[#F4C430] rounded-full animate-spin" />
-        <span className="text-[#F4C430]/70 font-headline text-sm tracking-[0.3em] uppercase">
-          Opening the Archive...
+        <div className="w-7 h-7 border border-[#1C1917]/20 border-t-[#1C1917] rounded-full animate-spin" />
+        <span className="text-[#1C1917]/60 font-body text-[11px] tracking-[0.22em] uppercase">
+          Loading
         </span>
       </div>
     </div>

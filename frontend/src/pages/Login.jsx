@@ -27,7 +27,7 @@ export default function Login() {
     if (result.success) {
       navigate(redirectTarget, { replace: true });
     } else {
-      setError(result.error || 'Invalid credentials. The archives do not recognize this entry.');
+      setError(result.error || 'Invalid credentials. Please verify your username and password.');
     }
     setLoading(false);
   };
@@ -49,45 +49,37 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center py-24 px-4 bg-[#120e0a] font-serif overflow-hidden">
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <img
-          src="/images/royal_haveli_courtyard.webp"
-          className="w-full h-full object-cover opacity-20 grayscale sepia"
-          alt="Haveli backdrop"
-          decoding="async"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#120e0a] via-transparent to-[#120e0a]" />
-      </div>
-
-      <div className="relative z-10 w-full max-w-lg bg-[#1a1510] border border-[#F4C430]/20 p-10 md:p-14 shadow-2xl">
-        <div className="text-center mb-10">
-          <span className="text-[#F4C430] font-label text-xs uppercase tracking-[0.4em] mb-4 block">
-            Access the Archives
-          </span>
-          <h1 className="text-4xl font-headline font-bold text-[#fcf9ee] mb-4">Namaste</h1>
-          <p className="text-[#c4bcae] italic text-sm">
-            Enter your credentials to reunite with the Heritage family.
+    <div className="min-h-screen flex items-center justify-center py-28 px-4 bg-[#F5F2EB] text-[#1C1917] font-body">
+      <div className="w-full max-w-md border border-[#1C1917]/15 p-8 sm:p-12 space-y-8">
+        <div className="space-y-2 border-b border-[#1C1917]/12 pb-6">
+          <p className="text-[10px] uppercase tracking-[0.22em] text-[#1C1917]/50">
+            Patron Sign In
+          </p>
+          <h1 className="font-headline text-4xl font-normal">Welcome Back</h1>
+          <p className="text-sm text-[#1C1917]/60">
+            Sign in to view your orders, tokens, and saved blends.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-7">
-          <div className="space-y-2">
-            <label className="text-xs uppercase tracking-widest text-[#d6aa54] font-bold">Username</label>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block mb-2">
+              Username
+            </label>
             <input
               name="username"
               value={credentials.username}
               onChange={handleChange}
               required
               autoComplete="username"
-              className="w-full bg-transparent border-b border-[#F4C430]/20 py-3 text-[#fcf9ee] focus:border-[#F4C430] transition-all outline-none"
+              className="w-full bg-transparent border-b border-[#1C1917]/25 py-2.5 text-sm text-[#1C1917] focus:border-[#1C1917] focus:ring-0 outline-none"
               type="text"
             />
           </div>
 
-          <div className="space-y-2">
-            <label className="text-xs uppercase tracking-widest text-[#d6aa54] font-bold">
-              Secret Key (Password)
+          <div>
+            <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block mb-2">
+              Password
             </label>
             <input
               name="password"
@@ -95,44 +87,44 @@ export default function Login() {
               onChange={handleChange}
               required
               autoComplete="current-password"
-              className="w-full bg-transparent border-b border-[#F4C430]/20 py-3 text-[#fcf9ee] focus:border-[#F4C430] transition-all outline-none"
+              className="w-full bg-transparent border-b border-[#1C1917]/25 py-2.5 text-sm text-[#1C1917] focus:border-[#1C1917] focus:ring-0 outline-none"
               type="password"
             />
           </div>
 
-          {error && <div className="text-red-400 text-xs italic text-center animate-shake">{error}</div>}
+          {error && <p className="text-xs text-[#1C1917] underline animate-shake">{error}</p>}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-[#F4C430] to-[#d6aa54] text-[#120e0a] py-4 font-headline uppercase tracking-[0.2em] text-sm font-bold shadow-xl hover:brightness-110 transition-all disabled:opacity-50"
+            className="w-full bg-[#1C1917] text-[#F5F2EB] py-3.5 text-[11px] uppercase tracking-[0.2em] font-medium hover:opacity-85 transition-opacity disabled:opacity-40"
           >
-            {loading ? 'Authenticating...' : 'Unseal Access'}
+            {loading ? 'Signing In...' : 'Sign In'}
           </button>
 
-          <div className="relative flex items-center py-3">
-            <div className="flex-grow border-t border-[#F4C430]/20" />
-            <span className="flex-shrink-0 mx-4 text-[#c4bcae] text-xs uppercase tracking-widest">Or</span>
-            <div className="flex-grow border-t border-[#F4C430]/20" />
+          <div className="relative flex items-center py-1">
+            <div className="flex-grow border-t border-[#1C1917]/12" />
+            <span className="flex-shrink-0 mx-3 text-[10px] uppercase tracking-[0.2em] text-[#1C1917]/45">
+              Or
+            </span>
+            <div className="flex-grow border-t border-[#1C1917]/12" />
           </div>
 
-          <div className="flex justify-center">
-            <CreativeGoogleButton
-              label="Enter via Google"
-              onSuccess={handleGoogleSuccess}
-              onError={handleGoogleError}
-            />
-          </div>
+          <CreativeGoogleButton
+            label="Continue with Google"
+            onSuccess={handleGoogleSuccess}
+            onError={handleGoogleError}
+          />
         </form>
 
-        <div className="mt-10 text-center space-y-3">
-          <p className="text-[#c4bcae] text-xs">New to the lineage?</p>
+        <div className="pt-4 border-t border-[#1C1917]/12 text-center text-xs text-[#1C1917]/60 space-y-2">
+          <p>New to Heritage Brews?</p>
           <Link
             to="/register"
             state={location.state}
-            className="text-[#F4C430] border-b border-[#F4C430]/30 pb-1 uppercase text-xs tracking-[0.2em] hover:text-[#fcf9ee] transition-colors inline-block"
+            className="text-[#1C1917] uppercase tracking-[0.18em] underline underline-offset-4 decoration-[#1C1917]/30 hover:decoration-[#1C1917] inline-block"
           >
-            Create Your Identity
+            Create an Account
           </Link>
         </div>
       </div>

@@ -1,32 +1,29 @@
 import React, { useState, useEffect, useRef } from 'react';
 import api from '../api';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext';
 
 const SUGGESTIONS = [
-  'Tell me of the 17th Century Oolong harvests...',
-  'What would you pair with a monsoon evening?',
-  'Recommend a royal sweet for a celebration.',
-  'Do you have secret flushes from Coonoor?',
+  'Tell me of the 17th Century Oolong harvests',
+  'Pair a tea for a rainy evening',
+  'Recommend a gift sweet for guests',
+  'Which brew comes from Coonoor?',
 ];
 
 export default function ArchivistsAI() {
   const [isOpen, setIsOpen] = useState(false);
-  const [showSuggestions, setShowSuggestions] = useState(false);
   const [message, setMessage] = useState('');
   const [history, setHistory] = useState([
     {
       role: 'model',
       parts: [
         {
-          text: 'Greetings, Benefactor of the Flushes. I am the Estate Sommelier. My sanctuary is unsealed for you. How shall we curate your legacy today?',
+          text: 'Welcome. I am the Estate Sommelier—how may I help you choose a tea or curation today?',
         },
       ],
     },
   ]);
   const [loading, setLoading] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
-  const [showWritingDesk, setShowWritingDesk] = useState(false);
   const { addItem } = useCart();
   const [products, setProducts] = useState([]);
   const chatEndRef = useRef(null);
@@ -39,7 +36,6 @@ export default function ArchivistsAI() {
     };
   }, []);
 
-  // Only fetch catalog products when the modal is opened
   useEffect(() => {
     if (!isOpen || products.length > 0) return;
     let active = true;
@@ -57,14 +53,9 @@ export default function ArchivistsAI() {
   }, [isOpen, products.length]);
 
   useEffect(() => {
-    if (showWritingDesk && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [showWritingDesk]);
-
-  useEffect(() => {
     if (isOpen) {
       chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      inputRef.current?.focus();
     }
   }, [history, isOpen]);
 
@@ -77,10 +68,10 @@ export default function ArchivistsAI() {
       const product = products.find((p) => p.id === productId);
       if (product) {
         if (product.stock_quantity === 0) {
-          setConfirmation(`Archivist Note: ${product.name} is currently out of stock.`);
+          setConfirmation(`${product.name} is currently out of stock.`);
         } else {
           addItem({ ...product, type: 'product', cartKey: `product_${product.id}` });
-          setConfirmation(`Sanctuary Decree: ${product.name} Secured.`);
+          setConfirmation(`Added ${product.name} to your bag.`);
         }
         if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
         confirmTimerRef.current = setTimeout(() => setConfirmation(null), 4000);
@@ -96,12 +87,9 @@ export default function ArchivistsAI() {
 
     const currentMsg = message.trim();
     const userMessage = { role: 'user', parts: [{ text: currentMsg }] };
-    const nextHistory = [...history, userMessage];
-    setHistory(nextHistory);
+    setHistory((prev) => [...prev, userMessage]);
     setMessage('');
-    setShowWritingDesk(false);
     setLoading(true);
-    setShowSuggestions(false);
 
     try {
       const res = await api.post('catalog/ai/chat/', {
@@ -118,7 +106,7 @@ export default function ArchivistsAI() {
           role: 'model',
           parts: [
             {
-              text: 'Forgive me, Patron. The spirits are turbulent. Please attempt your inquiry again shortly.',
+              text: 'Unable to reach the sommelier service right now. Please try again shortly.',
             },
           ],
         },
@@ -129,184 +117,104 @@ export default function ArchivistsAI() {
   };
 
   return (
-    <div className="fixed inset-0 z-[200] pointer-events-none flex items-center justify-center font-serif">
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            key="archivist-modal"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 pointer-events-auto flex items-center justify-center p-4 md:p-10 overflow-hidden bg-[#0a0805]/95"
-          >
-            <img
-              src="/images/imperial_sanctuary_backdrop.webp"
-              alt=""
-              className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#0a0805]/90 via-[#0a0805]/75 to-[#0a0805]/95 pointer-events-none" />
-
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 12 }}
-              className="w-full h-full flex flex-col z-10 overflow-hidden relative"
-            >
-              {/* Header */}
-              <div className="px-6 md:px-12 py-8 flex justify-between items-start relative z-20">
-                <div className="flex flex-col">
-                  <h2 className="text-[#F4C430] font-headline text-3xl md:text-5xl tracking-[0.15em] font-black uppercase">
-                    The Sommelier&apos;s Sanctuary
-                  </h2>
-                  <div className="flex items-center gap-4 mt-2">
-                    <span className="w-12 h-[1px] bg-[#F4C430]/40" />
-                    <p className="text-[#f5e6cc]/50 text-xs uppercase tracking-[0.5em] font-sans italic">
-                      Custodians of the Heirloom Lineage
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Close Sommelier chat"
-                  onClick={() => setIsOpen(false)}
-                  className="w-12 h-12 rounded-full border border-[#f5e6cc]/20 flex items-center justify-center text-[#f5e6cc]/60 hover:text-[#f5e6cc] hover:bg-[#503f00] transition-all"
-                >
-                  <span className="material-symbols-outlined text-2xl">close</span>
-                </button>
+    <div className="fixed bottom-6 right-6 z-[210] font-body">
+      {isOpen ? (
+        <div className="fixed inset-0 z-[220] bg-[#1C1917]/35 flex justify-end">
+          <div className="w-full max-w-lg h-full bg-[#F5F2EB] text-[#1C1917] border-l border-[#1C1917]/15 flex flex-col">
+            <div className="px-6 py-5 border-b border-[#1C1917]/12 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#1C1917]/50">
+                  Tea Concierge
+                </p>
+                <h2 className="font-headline text-2xl font-normal">Estate Sommelier</h2>
               </div>
-
-              {/* Chat Stream */}
-              <div className="flex-1 overflow-y-auto px-4 md:px-12 py-6 relative">
-                <div className="max-w-4xl mx-auto space-y-12 pb-44">
-                  {history.map((chat, i) => (
-                    <div
-                      key={i}
-                      className={`flex flex-col ${chat.role === 'user' ? 'items-center' : 'items-start'} w-full animate-fade-in`}
-                    >
-                      <div
-                        className={`relative px-8 py-6 ${
-                          chat.role === 'user'
-                            ? 'text-[#F4C430] italic text-2xl md:text-3xl font-headline text-center'
-                            : 'text-[#f5e6cc] text-xl md:text-2xl font-headline leading-relaxed max-w-[92%] bg-[#1a1510]/80 border border-[#F4C430]/20 rounded-2xl'
-                        }`}
-                      >
-                        <p>{chat.parts[0].text}</p>
-                      </div>
-                    </div>
-                  ))}
-                  {loading && (
-                    <div className="text-[#f5e6cc]/60 italic text-xl text-center font-headline animate-pulse">
-                      The Sommelier is leafing through the scrolls...
-                    </div>
-                  )}
-                  <div ref={chatEndRef} />
-                </div>
-              </div>
-
-              {/* Left Suggestions */}
-              <div className="fixed bottom-8 left-8 pointer-events-auto z-[250] flex flex-col items-start">
-                {showSuggestions && (
-                  <div className="flex flex-col items-start gap-2.5 mb-4 max-w-sm">
-                    {SUGGESTIONS.map((suggestion, idx) => (
-                      <button
-                        type="button"
-                        key={idx}
-                        onClick={() => {
-                          setMessage(suggestion);
-                          setShowSuggestions(false);
-                          setShowWritingDesk(true);
-                        }}
-                        className="bg-[#2a1a00]/95 text-[#f5e6cc] px-5 py-2.5 border-l-4 border-[#F4C430] text-xs font-bold tracking-[0.15em] uppercase hover:bg-[#F4C430] hover:text-[#1a1500] transition-all text-left shadow-xl"
-                      >
-                        {suggestion}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  aria-label="Toggle suggested prompts"
-                  onClick={() => setShowSuggestions((s) => !s)}
-                  className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-[#860603] to-[#4a0301] border-2 border-[#F4C430]/40 shadow-2xl flex items-center justify-center hover:scale-105 transition-transform"
-                >
-                  <span className="material-symbols-outlined text-[#F4C430] text-3xl">
-                    {showSuggestions ? 'close' : 'explore'}
-                  </span>
-                </button>
-              </div>
-
-              {/* Right Writing Basin */}
-              <div
-                className={`fixed bottom-8 pointer-events-auto z-[250] flex flex-col items-end ${
-                  showWritingDesk ? 'left-4 right-4 sm:left-auto sm:right-8 sm:max-w-2xl sm:w-[calc(100%-9rem)]' : 'right-8'
-                }`}
+              <button
+                type="button"
+                aria-label="Close Sommelier chat"
+                onClick={() => setIsOpen(false)}
+                className="text-[#1C1917]/60 hover:text-[#1C1917]"
               >
-                {!showWritingDesk ? (
-                  <button
-                    type="button"
-                    aria-label="Open message input"
-                    onClick={() => setShowWritingDesk(true)}
-                    className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-[#503f00] to-[#1a1500] border-2 border-[#F4C430]/40 shadow-2xl flex items-center justify-center hover:scale-105 transition-transform"
-                  >
-                    <span className="material-symbols-outlined text-[#F4C430] text-3xl">edit_note</span>
-                  </button>
-                ) : (
-                  <div className="bg-[#1a1500]/95 px-6 py-4 rounded-full border border-[#F4C430]/35 shadow-2xl w-full">
-                    <form onSubmit={handleSend} className="flex items-center gap-4">
-                      <input
-                        ref={inputRef}
-                        type="text"
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Inscribe your inquiry..."
-                        className="flex-1 bg-transparent text-[#f5e6cc] font-headline text-xl focus:outline-none italic placeholder:opacity-30"
-                      />
-                      <button
-                        type="submit"
-                        aria-label="Send message"
-                        className="text-[#F4C430] hover:scale-110 transition-transform"
-                      >
-                        <span className="material-symbols-outlined text-3xl">ink_pen</span>
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Close input"
-                        onClick={() => setShowWritingDesk(false)}
-                        className="text-[#f5e6cc]/40 hover:text-white"
-                      >
-                        <span className="material-symbols-outlined text-2xl">close</span>
-                      </button>
-                    </form>
-                  </div>
-                )}
+                <span className="material-symbols-outlined text-xl">close</span>
+              </button>
+            </div>
+
+            {confirmation && (
+              <div className="mx-6 mt-4 bg-[#1C1917] text-[#F5F2EB] px-4 py-2.5 text-xs uppercase tracking-[0.14em]">
+                {confirmation}
               </div>
+            )}
 
-              {confirmation && (
-                <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[400] bg-gradient-to-r from-[#860603] to-[#503f00] text-[#f5e6cc] px-10 py-4 rounded-full shadow-2xl border-2 border-[#F4C430]/50 font-headline italic text-xl flex items-center gap-4">
-                  <span className="material-symbols-outlined text-[#F4C430] text-3xl">verified</span>
-                  {confirmation}
+            <div className="flex-1 overflow-y-auto px-6 py-6 space-y-4">
+              {history.map((chat, i) => (
+                <div
+                  key={i}
+                  className={`flex ${chat.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                >
+                  <div
+                    className={`max-w-[85%] px-4 py-3 text-sm leading-relaxed ${
+                      chat.role === 'user'
+                        ? 'bg-[#1C1917] text-[#F5F2EB]'
+                        : 'border border-[#1C1917]/15 text-[#1C1917]'
+                    }`}
+                  >
+                    {chat.parts[0].text}
+                  </div>
                 </div>
+              ))}
+              {loading && (
+                <p className="text-xs uppercase tracking-[0.16em] text-[#1C1917]/45">
+                  Responding...
+                </p>
               )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <div ref={chatEndRef} />
+            </div>
 
-      {!isOpen && (
-        <div className="fixed bottom-8 right-8 pointer-events-auto z-[210] group">
-          <button
-            type="button"
-            aria-label="Consult the Sommelier AI"
-            onClick={() => setIsOpen(true)}
-            className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-[#860603] to-[#4a0301] text-[#f5e6cc] flex items-center justify-center shadow-2xl border-2 border-[#F4C430]/35 hover:scale-110 transition-transform"
-          >
-            <span className="material-symbols-outlined text-3xl md:text-4xl">history_edu</span>
-          </button>
-          <div className="hidden md:block opacity-0 group-hover:opacity-100 transition-opacity absolute right-full mr-4 top-1/2 -translate-y-1/2 bg-[#503f00] text-[#fff8f2] px-5 py-2 whitespace-nowrap text-[11px] font-black tracking-[0.3em] uppercase shadow-xl pointer-events-none border-l-4 border-[#F4C430]">
-            Consult the Sommelier
+            <div className="p-6 border-t border-[#1C1917]/12 space-y-3">
+              <div className="flex flex-wrap gap-1.5">
+                {SUGGESTIONS.map((s, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      setMessage(s);
+                      inputRef.current?.focus();
+                    }}
+                    className="px-2.5 py-1 border border-[#1C1917]/20 text-[10px] text-[#1C1917]/70 hover:border-[#1C1917]"
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+              <form onSubmit={handleSend} className="flex gap-2 border border-[#1C1917]/25 px-3 py-1.5">
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Ask the sommelier..."
+                  className="flex-1 bg-transparent border-0 text-sm text-[#1C1917] placeholder-[#1C1917]/40 focus:ring-0 py-1.5"
+                />
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="px-4 py-1.5 bg-[#1C1917] text-[#F5F2EB] text-[10px] uppercase tracking-[0.16em]"
+                >
+                  Send
+                </button>
+              </form>
+            </div>
           </div>
         </div>
+      ) : (
+        <button
+          type="button"
+          aria-label="Consult the Sommelier AI"
+          onClick={() => setIsOpen(true)}
+          className="px-5 py-3 bg-[#1C1917] text-[#F5F2EB] text-[11px] uppercase tracking-[0.18em] flex items-center gap-2 hover:opacity-90 transition-opacity"
+        >
+          <span className="material-symbols-outlined text-[18px]">chat_bubble_outline</span>
+          <span>Sommelier</span>
+        </button>
       )}
     </div>
   );

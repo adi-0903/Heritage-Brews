@@ -1,352 +1,266 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
-export default function Home() {
-  const [isFlipped, setIsFlipped] = useState(false);
+const PILLARS = [
+  {
+    num: '01',
+    title: 'Slow Brass Decoction',
+    copy: 'Whole-leaf Assam CTC simmered gently in heavy brass vessels with hand-crushed cardamom and ginger for depth without bitterness.',
+  },
+  {
+    num: '02',
+    title: 'Single-Estate Coorg Roasts',
+    copy: 'Shade-grown peaberry beans blended in small batches and dripped through traditional brass filters for a velvet finish.',
+  },
+  {
+    num: '03',
+    title: 'Ethical Spice Provenance',
+    copy: 'Star anise from Kerala groves and saffron stigmas from Pampore harvested directly alongside legacy growers.',
+  },
+];
 
-  const handleFlipKeyDown = (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      setIsFlipped((prev) => !prev);
-    }
-  };
+const FEATURED_OFFERINGS = [
+  { name: 'Zaffrani Masala Chai', note: 'Assam CTC, Kashmiri saffron, green cardamom', price: '₹245' },
+  { name: 'Mysore Filter Coffee', note: 'Coorg dark peaberry roast, brass-filtered', price: '₹195' },
+  { name: 'Kesar Peda', note: 'Slow-reduced khoya, saffron, pistachio', price: '₹280' },
+  { name: 'Awadhi Gulab Jamun', note: 'Warm rose-cardamom infusion syrup', price: '₹199' },
+];
+
+export default function Home() {
+  const [showCoordinates, setShowCoordinates] = useState(false);
 
   return (
-    <div className="w-full bg-[#fcf9ee] text-[#1c1c15] font-body relative">
-      <style>{`
-        .indian-arch {
-          border-top-left-radius: 50% 120px;
-          border-top-right-radius: 50% 120px;
-          box-shadow: inset 0px 10px 25px rgba(244,196,48,0.2);
-          border-top: 4px solid #F4C430;
-        }
-        .flip-container {
-          perspective: 1000px;
-          cursor: pointer;
-        }
-        .flip-inner {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          transition: transform 0.8s cubic-bezier(0.4, 0.0, 0.2, 1);
-          transform-style: preserve-3d;
-        }
-        .flip-container.flipped .flip-inner {
-          transform: rotateY(180deg);
-        }
-        .flip-front, .flip-back {
-          position: absolute;
-          width: 100%;
-          height: 100%;
-          backface-visibility: hidden;
-          -webkit-backface-visibility: hidden;
-          overflow: hidden;
-        }
-        .flip-back {
-          transform: rotateY(180deg);
-        }
-      `}</style>
-
-      {/* Hero Section */}
-      <section className="relative min-h-[820px] flex items-center justify-center overflow-hidden py-28 z-10">
-        <div className="absolute inset-0 z-0">
-          <img
-            className="w-full h-full object-cover brightness-[1.05] contrast-[1.04]"
-            alt="Vibrant royal haveli courtyard bathed in golden sunlight with brass accents"
-            src="/images/royal_haveli_courtyard.webp"
-            fetchPriority="high"
-            decoding="async"
-          />
-          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#fcf9ee] to-transparent" />
-        </div>
-
-        {/* Glass Arch Overlay */}
-        <div className="relative z-10 w-full max-w-3xl mx-auto px-8 py-16 bg-[#fcf9ee]/85 backdrop-blur-md indian-arch text-center flex flex-col items-center mt-20">
-          <h1 className="text-5xl md:text-8xl font-headline text-[#890000] font-extrabold tracking-tighter leading-[0.95] mb-8 drop-shadow-md">
-            The Heritage<br />
-            <span className="text-[#7b5800]">of Indian Brews.</span>
-          </h1>
-          <p className="text-xl md:text-2xl text-[#1c1c15] font-body italic opacity-95 max-w-xl mb-10">
-            Steeped in vibrant tradition, served with absolute soul. A sensory journey through the majestic tea and coffee culture of the subcontinent.
-          </p>
-          <Link
-            to="/sanctuary"
-            className="bg-[#890000] text-[#fcf9ee] px-10 py-4 font-headline text-lg md:text-xl uppercase tracking-widest flex items-center gap-4 hover:bg-[#7b5800] hover:-translate-y-1 transition-all duration-300 shadow-[0_10px_30px_rgba(137,0,0,0.35)]"
-          >
-            Explore the Treasury
-            <span className="material-symbols-outlined text-[#fcf9ee]" style={{ fontVariationSettings: "'FILL' 1" }}>
-              arrow_right_alt
-            </span>
-          </Link>
-        </div>
-      </section>
-
-      {/* Philosophy Section */}
-      <section className="py-28 px-8 bg-[#fcf9ee] overflow-hidden relative z-10">
-        <div className="absolute inset-x-8 top-8 bottom-8 border-[12px] border-[#890000]/5 pointer-events-none z-20" />
-
-        <div className="max-w-screen-xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center relative z-10">
-          <div className="relative group h-full flex flex-col pt-8">
-            <div className="relative z-10 mt-8 mb-8 shadow-2xl shadow-[#7b5800]/20">
-              <div className="absolute -top-4 -left-4 w-full h-full bg-[#e5e2d8] border border-[#7b5800]/20 -z-10" />
-              <img
-                className="w-full aspect-square object-cover grayscale-[0.08] hover:grayscale-0 transition-all duration-500 relative z-10"
-                alt="Artisanal slow-boiling masala chai with whole spices"
-                src="/images/elaichi_chai_1775770295145.webp"
-                loading="lazy"
-                decoding="async"
-                width="720"
-                height="720"
-              />
-            </div>
-
-            <div className="mt-6 text-center px-8 opacity-85 border-t border-b border-[#7b5800]/20 py-6 relative">
-              <span className="font-headline text-[#890000] text-3xl italic">A Ritual of Heritage</span>
-              <div className="absolute left-1/2 -top-3 -translate-x-1/2 bg-[#fcf9ee] px-2 text-[#7b5800]">
-                <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>
-                  eco
-                </span>
-              </div>
+    <div className="w-full bg-[#F5F2EB] text-[#1C1917] font-body">
+      {/* Editorial Asymmetric Hero */}
+      <section className="max-w-screen-xl mx-auto px-6 sm:px-10 pt-32 pb-24 lg:pt-40 lg:pb-32 border-b border-[#1C1917]/12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          <div className="lg:col-span-6 space-y-8">
+            <p className="text-[11px] uppercase tracking-[0.24em] text-[#1C1917]/55">
+              Traditional Tea House · Est. 1892
+            </p>
+            <h1 className="font-headline text-5xl sm:text-6xl xl:text-[5.25rem] font-normal text-[#1C1917] tracking-tight leading-[0.98]">
+              The Heritage <br />
+              <span className="italic">of Indian Brews.</span>
+            </h1>
+            <p className="text-base sm:text-lg text-[#1C1917]/70 leading-relaxed max-w-lg">
+              Steeped in unhurried craft. A quiet sensory journey through India&apos;s single-estate tea gardens, brass-filtered coffee, and heritage confections.
+            </p>
+            <div className="flex flex-wrap items-center gap-5 pt-2">
+              <Link
+                to="/menu"
+                className="bg-[#1C1917] text-[#F5F2EB] px-8 py-4 text-[11px] font-medium uppercase tracking-[0.2em] hover:opacity-85 transition-opacity"
+              >
+                Explore Menu
+              </Link>
+              <Link
+                to="/sanctuary"
+                className="border border-[#1C1917]/30 text-[#1C1917] px-8 py-4 text-[11px] font-medium uppercase tracking-[0.2em] hover:border-[#1C1917] transition-colors"
+              >
+                Ask the Sommelier
+              </Link>
             </div>
           </div>
 
-          <div className="flex flex-col gap-8">
-            <span className="text-[#7b5800] font-headline text-xl tracking-widest uppercase">Since 1892</span>
-            <h2 className="text-4xl md:text-6xl font-headline text-[#1c1c15] font-bold tracking-tight">
-              Brewed by the Ancients
+          <div className="lg:col-span-6">
+            <div className="aspect-[4/5] max-h-[600px] w-full overflow-hidden border border-[#1C1917]/12 bg-[#1C1917]/[0.03]">
+              <img
+                className="w-full h-full object-cover"
+                alt="Traditional Heritage Brews courtyard in warm daylight"
+                src="/images/royal_haveli_courtyard.webp"
+                fetchPriority="high"
+                decoding="async"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Editorial Philosophy */}
+      <section className="max-w-screen-xl mx-auto px-6 sm:px-10 py-24 border-b border-[#1C1917]/12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[#1C1917]/50 mb-3">
+              Craft &amp; Provenance
+            </p>
+            <h2 className="font-headline text-4xl sm:text-5xl font-normal tracking-tight">
+              Brewed with Patience
             </h2>
-            <div className="flex flex-col gap-6 text-[#58413f] font-body text-lg leading-relaxed">
-              <p>
-                At Heritage Tea Co., we reject the rush of the modern age. Our masala chai is slow-boiled for hours in heavy brass vessels, allowing the essence of hand-crushed cardamom and ginger to fully integrate with the robust leaves.
-              </p>
-              <p>
-                Our South Indian Filter Coffee is a ritual of patience. We source beans exclusively from the shade-grown estates of Coorg, blended with a precise ratio of chicory, then decocted through traditional brass filters for a velvet finish.
-              </p>
-              <p>
-                Every spice—from the star anise of Kerala to the saffron of Kashmir—is ethically sourced directly from heritage farmers who honor the land as their ancestors did.
+          </div>
+          <p className="text-sm text-[#1C1917]/65 max-w-md leading-relaxed">
+            Every blend honors slow preparation—respecting harvest altitude, water temperature, and freshly pounded spices.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 border-t border-[#1C1917]/12">
+          {PILLARS.map((pillar, idx) => (
+            <div
+              key={pillar.num}
+              className={`py-10 md:px-8 first:md:pl-0 last:md:pr-0 border-b md:border-b-0 border-[#1C1917]/12 ${
+                idx < PILLARS.length - 1 ? 'md:border-r md:border-[#1C1917]/12' : ''
+              }`}
+            >
+              <span className="text-[11px] tracking-[0.2em] text-[#1C1917]/45 block mb-5 tabular-nums">
+                {pillar.num}
+              </span>
+              <h3 className="font-headline text-2xl font-normal text-[#1C1917] mb-3">
+                {pillar.title}
+              </h3>
+              <p className="text-sm text-[#1C1917]/65 leading-relaxed">
+                {pillar.copy}
               </p>
             </div>
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* Menu Section: Bento Grid */}
-      <section className="py-28 bg-[#f7f4e9]">
-        <div className="max-w-screen-2xl mx-auto px-8">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
-            <div>
-              <h2 className="text-4xl md:text-7xl font-headline text-[#1c1c15] font-extrabold tracking-tighter">
-                The Traditional Treasury
-              </h2>
-              <p className="text-[#58413f] text-xl italic font-body mt-4">
-                A curated selection of our most prized offerings.
-              </p>
+      {/* Curated Treasury Preview */}
+      <section className="max-w-screen-xl mx-auto px-6 sm:px-10 py-24 border-b border-[#1C1917]/12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          <div className="lg:col-span-5">
+            <div className="aspect-[4/5] w-full overflow-hidden border border-[#1C1917]/12 bg-[#1C1917]/[0.03]">
+              <img
+                className="w-full h-full object-cover"
+                alt="Golden saffron masala chai prepared with whole spices"
+                src="/images/zaffrani_chai_1775834455709.webp"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
-            <Link
-              to="/menu"
-              className="text-[#7b5800] font-headline text-2xl flex items-center gap-2 border-b border-[#7b5800]/30 pb-2 hover:text-[#890000] transition-colors"
-            >
-              View Full Menu <span className="material-symbols-outlined">menu_book</span>
-            </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-            {/* Bento Item 1: Tea */}
-            <div className="md:col-span-8 bg-white p-10 md:p-12 flex flex-col justify-between group border border-[#e5e2d8]">
-              <div className="flex justify-between items-start gap-4">
-                <div>
-                  <h3 className="text-3xl md:text-4xl font-headline text-[#890000] font-bold">
-                    Zaffrani Masala Chai
-                  </h3>
-                  <p className="text-[#58413f] mt-2 max-w-sm">
-                    Premium Assam CTC blend infused with hand-picked Saffron threads, whole spices, and caramelized milk.
-                  </p>
-                </div>
-                <span className="text-3xl font-headline text-[#7b5800]">₹245</span>
-              </div>
-              <div className="mt-8 overflow-hidden h-[360px]">
-                <img
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                  alt="Golden saffron tea served with whole spices"
-                  src="/images/zaffrani_chai_1775834455709.webp"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            </div>
-
-            {/* Bento Item 2: Coffee */}
-            <div className="md:col-span-4 bg-[#F4C430] text-[#1c1c15] p-10 md:p-12 flex flex-col justify-between">
-              <div className="flex flex-col gap-4">
-                <span className="text-[#890000] font-headline text-lg font-bold">Specialty Brew</span>
-                <h3 className="text-3xl md:text-4xl font-headline font-bold">Mysore Filter Coffee</h3>
-                <p className="opacity-85 italic">
-                  Dark roasted Peaberry beans from Coorg, traditionally dripped through a brass filter.
+          <div className="lg:col-span-7 flex flex-col justify-between space-y-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1C1917]/12 pb-6">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.22em] text-[#1C1917]/50 mb-2">
+                  Signature Selection
                 </p>
-                <span className="text-3xl font-headline text-[#890000] font-bold mt-2">₹195</span>
+                <h2 className="font-headline text-4xl sm:text-5xl font-normal tracking-tight">
+                  From the Tea Ledger
+                </h2>
               </div>
-              <img
-                className="w-full h-56 object-cover mt-8 shadow-md"
-                alt="South Indian filter coffee served in a traditional brass tumbler and dabara"
-                src="/images/filter_kaapi_1775834471070.webp"
-                loading="lazy"
-                decoding="async"
-              />
+              <Link
+                to="/menu"
+                className="text-xs uppercase tracking-[0.18em] text-[#1C1917] underline underline-offset-4 decoration-[#1C1917]/30 hover:decoration-[#1C1917]"
+              >
+                Full Menu →
+              </Link>
             </div>
 
-            {/* Bento Item 3: Sweets */}
-            <div className="md:col-span-4 bg-[#e5e2d8] p-8 flex flex-col gap-6">
-              <div className="flex justify-between items-end">
-                <h3 className="text-2xl font-headline text-[#1c1c15] font-bold">Kesar Peda</h3>
-                <span className="text-xl font-headline text-[#7b5800]">₹280</span>
-              </div>
-              <img
-                className="w-full h-48 object-cover"
-                alt="Saffron Kesar Peda topped with pistachios"
-                src="/images/kesar_peda.webp"
-                loading="lazy"
-                decoding="async"
-              />
+            <div className="divide-y divide-[#1C1917]/10">
+              {FEATURED_OFFERINGS.map((item) => (
+                <div key={item.name} className="py-5 flex items-baseline justify-between gap-6">
+                  <div>
+                    <h3 className="font-headline text-2xl font-normal text-[#1C1917]">
+                      {item.name}
+                    </h3>
+                    <p className="text-sm text-[#1C1917]/60 mt-1">{item.note}</p>
+                  </div>
+                  <span className="font-body text-base text-[#1C1917] tabular-nums flex-shrink-0">
+                    {item.price}
+                  </span>
+                </div>
+              ))}
             </div>
 
-            {/* Bento Item 4: Sweets 2 */}
-            <div className="md:col-span-4 bg-[#f1eee3] p-8 flex flex-col gap-6">
-              <div className="flex justify-between items-end">
-                <h3 className="text-2xl font-headline text-[#1c1c15] font-bold">Awadhi Gulab Jamun</h3>
-                <span className="text-xl font-headline text-[#7b5800]">₹199</span>
-              </div>
-              <img
-                className="w-full h-48 object-cover"
-                alt="Awadhi Gulab Jamun in rose and cardamom syrup"
-                src="/images/awadhi_gulab_jamun.webp"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-
-            {/* Bento Item 5: Small Card */}
-            <div className="md:col-span-4 bg-[#890000] p-8 text-[#fcf9ee] flex flex-col justify-center items-center text-center">
-              <h4 className="text-2xl font-headline font-bold mb-4">The Evening Archive</h4>
-              <p className="text-sm opacity-85 mb-6">
-                A curated flight of three regional teas accompanied by seasonal savories.
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-[#1C1917]/12">
+              <p className="text-sm text-[#1C1917]/65">
+                Looking for an evening tasting flight? Private seatings available daily.
               </p>
               <Link
                 to="/reservation"
-                className="border border-[#fcf9ee]/40 px-6 py-2 text-sm uppercase tracking-widest hover:bg-[#fcf9ee] hover:text-[#890000] transition-colors inline-block"
+                className="border border-[#1C1917] text-[#1C1917] px-6 py-3 text-[11px] uppercase tracking-[0.18em] hover:bg-[#1C1917] hover:text-[#F5F2EB] transition-colors"
               >
-                Reserved Only
+                Book Tasting
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Location Section */}
-      <section className="relative py-28 bg-[#fcf9ee] overflow-hidden">
-        <div className="max-w-screen-xl mx-auto px-8 relative z-10 grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center justify-center">
-          <div className="bg-[#fcf9ee]/95 p-10 md:p-14 flex flex-col justify-center border-[12px] border-double border-[#7b5800]/30 shadow-[0_20px_50px_rgba(123,88,0,0.12)] z-20 relative">
-            <div className="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none">
-              <span className="material-symbols-outlined text-[240px]">account_balance</span>
+      {/* Visit the Sanctum */}
+      <section className="max-w-screen-xl mx-auto px-6 sm:px-10 py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          <div className="lg:col-span-6 space-y-10">
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.22em] text-[#1C1917]/50 mb-3">
+                The Tea House
+              </p>
+              <h2 className="font-headline text-4xl sm:text-5xl font-normal tracking-tight">
+                Visit the Sanctum
+              </h2>
             </div>
-            <h2 className="text-4xl md:text-5xl font-headline text-[#890000] font-bold mb-10 border-b border-[#7b5800]/20 pb-6">
-              Visit the Sanctum
-            </h2>
-            <div className="flex flex-col gap-8 relative z-10">
-              <div className="flex gap-6 items-start">
-                <div className="w-12 h-12 rounded-full border border-[#7b5800]/30 flex items-center justify-center bg-[#f2efe4] flex-shrink-0">
-                  <span className="material-symbols-outlined text-2xl text-[#7b5800]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    location_on
-                  </span>
-                </div>
-                <div>
-                  <h4 className="font-headline text-xl font-bold text-[#7b5800]">Address</h4>
-                  <p className="text-[#58413f] font-body">
-                    12 Old Haveli Row, Heritage Quarter,<br />Jaipur, Rajasthan 302001
-                  </p>
-                </div>
+
+            <div className="divide-y divide-[#1C1917]/12 border-y border-[#1C1917]/12">
+              <div className="py-5 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <span className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/50">Address</span>
+                <p className="sm:col-span-2 text-sm text-[#1C1917] leading-relaxed">
+                  12 Old Haveli Row, Heritage Quarter, Jaipur, Rajasthan 302001
+                </p>
               </div>
-              <div className="flex gap-6 items-start">
-                <div className="w-12 h-12 rounded-full border border-[#7b5800]/30 flex items-center justify-center bg-[#f2efe4] flex-shrink-0">
-                  <span className="material-symbols-outlined text-2xl text-[#7b5800]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    schedule
-                  </span>
-                </div>
-                <div>
-                  <h4 className="font-headline text-xl font-bold text-[#7b5800]">The Golden Hours</h4>
-                  <p className="text-[#58413f] font-body">
-                    Monday — Sunday<br />10:00 AM — 11:00 PM
-                  </p>
-                </div>
+              <div className="py-5 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <span className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/50">Hours</span>
+                <p className="sm:col-span-2 text-sm text-[#1C1917]">
+                  Monday – Sunday, 10:00 AM – 11:00 PM
+                </p>
               </div>
-              <div className="flex gap-6 items-start">
-                <div className="w-12 h-12 rounded-full border border-[#7b5800]/30 flex items-center justify-center bg-[#f2efe4] flex-shrink-0">
-                  <span className="material-symbols-outlined text-2xl text-[#7b5800]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    call
-                  </span>
-                </div>
-                <div>
-                  <h4 className="font-headline text-xl font-bold text-[#7b5800]">Direct Line</h4>
-                  <p className="text-[#58413f] font-body">+91 70098 55442</p>
-                </div>
+              <div className="py-5 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <span className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/50">Concierge</span>
+                <p className="sm:col-span-2 text-sm text-[#1C1917] tabular-nums">+91 70098 55442</p>
               </div>
+            </div>
+
+            <div className="flex flex-wrap gap-4">
+              <Link
+                to="/reservation"
+                className="bg-[#1C1917] text-[#F5F2EB] px-8 py-4 text-[11px] font-medium uppercase tracking-[0.2em] hover:opacity-85 transition-opacity"
+              >
+                Reserve a Table
+              </Link>
+              <button
+                type="button"
+                onClick={() => setShowCoordinates((prev) => !prev)}
+                className="border border-[#1C1917]/25 text-[#1C1917] px-6 py-4 text-[11px] uppercase tracking-[0.2em] hover:border-[#1C1917] transition-colors"
+              >
+                {showCoordinates ? 'Show Courtyard' : 'Location Details'}
+              </button>
             </div>
           </div>
 
-          {/* 3D Flippable Map/Cafe Card */}
-          <div
-            role="button"
-            tabIndex={0}
-            aria-label="Toggle between Heritage Brews exterior and archival map"
-            className={`relative aspect-square w-full max-h-[680px] shadow-2xl shadow-black/50 z-10 border-[8px] border-double border-[#7b5800]/20 mx-auto flip-container group ${
-              isFlipped ? 'flipped' : ''
-            }`}
-            onClick={() => setIsFlipped((prev) => !prev)}
-            onKeyDown={handleFlipKeyDown}
-          >
-            <div className="flip-inner">
-              <div className="flip-front">
+          <div className="lg:col-span-6">
+            {showCoordinates ? (
+              <div className="aspect-[4/3] w-full border border-[#1C1917]/20 bg-[#F5F2EB] p-10 flex flex-col justify-between">
+                <span className="text-[11px] uppercase tracking-[0.2em] text-[#1C1917]/50">
+                  Walled City · Jaipur
+                </span>
+                <div className="space-y-3">
+                  <h3 className="font-headline text-3xl font-normal">Old Haveli Quarter</h3>
+                  <p className="text-sm text-[#1C1917]/70 max-w-md leading-relaxed">
+                    Located two streets east of Hawa Mahal inside the restored sandstone courtyard. Valet courtyard parking available after 6:00 PM.
+                  </p>
+                  <p className="text-xs uppercase tracking-[0.18em] text-[#1C1917]/50 pt-2 tabular-nums">
+                    26.9239° N, 75.8267° E
+                  </p>
+                </div>
+                <Link
+                  to="/reservation"
+                  className="self-start text-xs uppercase tracking-[0.18em] underline underline-offset-4"
+                >
+                  Schedule Tasting →
+                </Link>
+              </div>
+            ) : (
+              <div className="aspect-[4/3] w-full overflow-hidden border border-[#1C1917]/12 bg-[#1C1917]/[0.03]">
                 <img
-                  className="w-full h-full object-cover brightness-[0.95] contrast-[1.08] group-hover:scale-[1.03] transition-transform duration-700"
-                  alt="Exterior of the traditional royal Indian heritage cafe"
+                  className="w-full h-full object-cover"
+                  alt="Exterior facade of Heritage Brews in Jaipur"
                   src="/images/heritage_brews_exterior.webp"
                   loading="lazy"
                   decoding="async"
                 />
-                <div className="absolute inset-x-0 bottom-4 text-center z-30 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <span className="bg-[#890000]/90 text-[#fcf9ee] px-6 py-2 rounded-full font-headline tracking-widest text-sm shadow-xl border border-[#7b5800]/50">
-                    CLICK TO FLIP TO MAP
-                  </span>
-                </div>
               </div>
-              <div className="flip-back">
-                <img
-                  className="w-full h-full object-cover sepia-[0.45] contrast-[1.05]"
-                  alt="Archival parchment rendering of Jaipur Heritage Quarter"
-                  src="/images/aged_parchment.webp"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-[#120e0a]/55 text-[#fcf9ee]">
-                  <span className="material-symbols-outlined text-5xl text-[#F4C430] mb-4">explore</span>
-                  <h3 className="font-headline text-3xl text-[#F4C430] font-bold mb-2">Old Haveli Quarter</h3>
-                  <p className="font-body italic text-lg max-w-sm">
-                    12 Old Haveli Row, Walled City, Jaipur — steps from Hawa Mahal.
-                  </p>
-                  <Link
-                    to="/reservation"
-                    onClick={(e) => e.stopPropagation()}
-                    className="mt-6 px-6 py-2.5 bg-[#F4C430] text-[#120e0a] font-headline text-xs uppercase tracking-widest font-bold hover:bg-white transition-colors"
-                  >
-                    Reserve Your Visit
-                  </Link>
-                </div>
-              </div>
-              <div className="absolute inset-0 shadow-[inset_0_0_80px_rgba(0,0,0,0.45)] z-20 pointer-events-none" />
-            </div>
+            )}
           </div>
         </div>
-
-        <div className="absolute bottom-0 left-0 w-full h-48 opacity-20 pointer-events-none mughal-pattern" />
       </section>
     </div>
   );
