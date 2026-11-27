@@ -4,7 +4,7 @@ import os
 import uuid
 from decimal import Decimal
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
@@ -55,8 +55,14 @@ class CartItemAddView(APIView):
         serializer = AddToCartSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        product = get_object_or_404(Product, id=serializer.validated_data['product_id'], is_available=True)
+        product = get_object_or_404(
+            Product.objects.select_for_update(),
+            id=serializer.validated_data['product_id'],
+            is_available=True,
+        )
         cart = get_or_create_cart(request)
+        if request.user.is_authenticated:
+            cart = Cart.objects.select_for_update().get(pk=cart.pk)
         qty = serializer.validated_data['quantity']
 
         cart_item, created = CartItem.objects.select_for_update().get_or_create(
@@ -86,7 +92,12 @@ class CartItemUpdateView(APIView):
     @transaction.atomic
     def put(self, request, pk):
         cart = get_or_create_cart(request)
-        cart_item = get_object_or_404(CartItem.objects.select_related('product'), id=pk, cart=cart)
+        cart_item = get_object_or_404(
+            CartItem.objects.select_for_update().select_related('product'),
+            id=pk,
+            cart=cart,
+        )
+        product = Product.objects.select_for_update().get(pk=cart_item.product_id)
         serializer = UpdateCartItemSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -94,9 +105,9 @@ class CartItemUpdateView(APIView):
         if new_qty <= 0:
             cart_item.delete()
         else:
-            if new_qty > cart_item.product.stock_quantity:
+            if new_qty > product.stock_quantity:
                 return Response(
-                    {'error': f'Only {cart_item.product.stock_quantity} units available.'},
+                    {'error': f'Only {product.stock_quantity} units available.'},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
             cart_item.quantity = new_qty
@@ -232,11 +243,21 @@ class OrderListView(APIView):
                 h.id: h
                 for h in GiftHamper.objects.select_for_update().filter(id__in=hamper_ids, is_active=True).order_by('id')
             }
-            locked_curations = {}
-            for c in SommelierCuration.objects.select_for_update().filter(id__in=curation_ids, is_active=True).order_by('id'):
-                locked_curations[c.id] = c
-            for c in SommelierCuration.objects.select_for_update().filter(slug__in=curation_slugs, is_active=True).order_by('id'):
-                locked_curations.setdefault(c.id, c)
+            curation_query = Q()
+            if curation_ids:
+                curation_query |= Q(id__in=curation_ids)
+            if curation_slugs:
+                curation_query |= Q(slug__in=curation_slugs)
+            locked_curations = (
+                {
+                    c.id: c
+                    for c in SommelierCuration.objects.select_for_update()
+                    .filter(curation_query, is_active=True)
+                    .order_by('id')
+                }
+                if (curation_ids or curation_slugs)
+                else {}
+            )
 
             curations_by_slug = {c.slug: c for c in locked_curations.values()}
 
@@ -520,6 +541,11 @@ class AdminOrderUpdateView(APIView):
                 return Response({'error': 'Invalid payment status.'}, status=status.HTTP_400_BAD_REQUEST)
             if prev_payment_status == 'refunded' and payment_status_val != 'refunded':
                 return Response({'error': 'Refunded payments cannot be reopened.'}, status=status.HTTP_400_BAD_REQUEST)
+            if order.status == 'cancelled' and payment_status_val == 'paid':
+                return Response(
+                    {'error': 'Cancelled orders cannot be marked paid.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
             order.payment_status = payment_status_val
 
         newly_cancelled = prev_status != 'cancelled' and order.status == 'cancelled'

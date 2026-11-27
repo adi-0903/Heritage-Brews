@@ -1,3 +1,4 @@
+import math
 from django.db import models
 from django.contrib.auth.models import User
 
@@ -40,9 +41,11 @@ class CustomBlend(models.Model):
             numeric_values = []
             for val in self.spice_levels.values():
                 try:
-                    numeric_values.append(float(val))
+                    parsed = float(val)
                 except (TypeError, ValueError):
                     continue
+                if math.isfinite(parsed):
+                    numeric_values.append(parsed)
             if numeric_values:
                 avg = sum(numeric_values) / len(numeric_values)
                 if avg > 70:

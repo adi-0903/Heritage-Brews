@@ -137,10 +137,16 @@ export default function Rewards() {
                     Your Ascension Journey
                   </h4>
                   <span className="text-[#dcd4c3] text-xs uppercase tracking-widest font-bold">
-                    Next Milestone:{' '}
-                    <span className="text-[#F4C430] font-bold text-sm">
-                      {user.next_tier_tokens || 0} Tokens away
-                    </span>
+                    {(user.next_tier_tokens || 0) === 0 ? (
+                      <span className="text-[#F4C430] font-bold text-sm">Max Tier Achieved</span>
+                    ) : (
+                      <>
+                        Next Milestone:{' '}
+                        <span className="text-[#F4C430] font-bold text-sm">
+                          {user.next_tier_tokens} Tokens away
+                        </span>
+                      </>
+                    )}
                   </span>
                 </div>
 

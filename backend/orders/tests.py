@@ -352,3 +352,52 @@ class OrderCheckoutAndPaymentTests(APITestCase):
         )
         res = self.client.post(reverse('order-list'), payload, format='json')
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_admin_cannot_mark_cancelled_order_paid(self):
+        order = Order.objects.create(
+            user=self.user,
+            patron_name='Order Patron',
+            phone='9876543210',
+            address='10 Heritage Lane',
+            city='Jaipur',
+            pincode='302001',
+            subtotal=Decimal('250.00'),
+            total=Decimal('250.00'),
+            payment_method='cod',
+            status='cancelled',
+            payment_status='pending',
+        )
+        self.client.force_authenticate(user=self.staff)
+        res = self.client.put(
+            reverse('admin-order-update', kwargs={'order_number': order.order_number}),
+            {'payment_status': 'paid'},
+            format='json',
+        )
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        order.refresh_from_db()
+        self.assertEqual(order.payment_status, 'pending')
+
+    def test_cart_item_add_and_update_enforce_stock_cap(self):
+        self.client.force_authenticate(user=self.user)
+        add_res = self.client.post(
+            reverse('cart-add'),
+            {'product_id': self.product.id, 'quantity': 2},
+            format='json',
+        )
+        self.assertEqual(add_res.status_code, status.HTTP_200_OK)
+        item_id = add_res.data['items'][0]['id']
+
+        bad_res = self.client.put(
+            reverse('cart-item-update', kwargs={'pk': item_id}),
+            {'quantity': 99},
+            format='json',
+        )
+        self.assertEqual(bad_res.status_code, status.HTTP_400_BAD_REQUEST)
+
+        ok_res = self.client.put(
+            reverse('cart-item-update', kwargs={'pk': item_id}),
+            {'quantity': 4},
+            format='json',
+        )
+        self.assertEqual(ok_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(ok_res.data['items'][0]['quantity'], 4)

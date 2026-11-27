@@ -51,11 +51,19 @@ class CartSimulator {
   // Add Item logic (matches CartContext.jsx)
   addItem(item) {
     const cartKey = item.cartKey || `${item.type || 'product'}_${item.id}`;
+    const cap = typeof item.stock_quantity === 'number' ? item.stock_quantity : Infinity;
     const existing = this.items.find(i => (i.cartKey || i.id) === cartKey);
     if (existing) {
       if (item.type === 'membership') return;
-      this.items = this.items.map(i => (i.cartKey || i.id) === cartKey ? { ...i, qty: i.qty + 1 } : i);
+      if (cap <= 0) {
+        this.items = this.items.filter(i => (i.cartKey || i.id) !== cartKey);
+        return;
+      }
+      this.items = this.items.map(i =>
+        (i.cartKey || i.id) === cartKey ? { ...i, qty: Math.min(cap, i.qty + 1) } : i
+      );
     } else {
+      if (cap <= 0) return;
       // Clones the item to ensure "price freezing" is robustly maintained
       this.items = [...this.items, { ...item, cartKey, qty: 1 }];
     }
@@ -71,9 +79,12 @@ class CartSimulator {
     if (qty <= 0) {
       this.items = this.items.filter(i => i.cartKey !== keyOrId && i.id !== keyOrId);
     } else {
-      this.items = this.items.map(i => {
-        if (i.cartKey !== keyOrId && i.id !== keyOrId) return i;
-        return { ...i, qty: i.type === 'membership' ? 1 : qty };
+      this.items = this.items.flatMap(i => {
+        if (i.cartKey !== keyOrId && i.id !== keyOrId) return [i];
+        if (i.type === 'membership') return [{ ...i, qty: 1 }];
+        const cap = typeof i.stock_quantity === 'number' ? i.stock_quantity : Infinity;
+        if (cap <= 0) return [];
+        return [{ ...i, qty: Math.max(1, Math.min(cap, qty)) }];
       });
     }
   }
@@ -82,29 +93,30 @@ class CartSimulator {
     this.items = [];
   }
 
-  // Calculates total number of items (matches CartContext.jsx line 40)
+  // Calculates total number of items (matches CartContext.jsx)
   get totalItems() {
     return this.items.reduce((sum, i) => sum + i.qty, 0);
   }
 
-  // Calculates raw price before discounts (matches CartContext.jsx line 43)
+  // Calculates raw price before discounts (matches CartContext.jsx)
   get rawTotal() {
     return this.items.reduce((sum, i) => sum + i.price * i.qty, 0);
   }
 
-  // Calculates total price with discounts applied (matches CartContext.jsx lines 47-52)
+  // Calculates total price with discounts applied and 2-decimal rounding (matches CartContext.jsx)
   get totalPrice() {
     const rate = this.discountRate;
-    return this.items.reduce((sum, i) => {
+    const discounted = this.items.reduce((sum, i) => {
       // Membership items themselves are not subject to membership discounts
       const itemPrice = i.type === 'membership' ? i.price : i.price * (1 - rate);
       return sum + itemPrice * i.qty;
     }, 0);
+    return Math.round(discounted * 100) / 100;
   }
 
-  // Calculates savings (matches CartContext.jsx line 53)
+  // Calculates savings (matches CartContext.jsx)
   get savings() {
-    return this.rawTotal - this.totalPrice;
+    return Math.round((this.rawTotal - this.totalPrice) * 100) / 100;
   }
 }
 
@@ -120,7 +132,7 @@ function assertEquals(actual, expected, message) {
 const runTests = () => {
   let passedCount = 0;
   let failedCount = 0;
-  
+
   const runTest = (name, testFn) => {
     logHeader(`Running Test: ${name}`);
     try {
@@ -137,10 +149,10 @@ const runTests = () => {
   // Scenario 1: Standard item addition and total calculation
   runTest("Standard Item Addition & Totals", () => {
     const cart = new CartSimulator();
-    
+
     const beer1 = { id: 101, name: "Stout Beer", price: 120.00, type: "product" };
     const beer2 = { id: 102, name: "Amber Ale", price: 150.00, type: "product" };
-    
+
     // Add first item
     cart.addItem(beer1);
     assertEquals(cart.items.length, 1, "Cart contains exactly 1 unique item");
@@ -250,7 +262,7 @@ const runTests = () => {
   // Scenario 4: Price Freezing Logic
   runTest("Price Freezing Logic", () => {
     const cart = new CartSimulator();
-    
+
     // Live catalog database source product
     const liveCatalogProduct = {
       id: 401,
@@ -266,7 +278,7 @@ const runTests = () => {
 
     // Simulate price increase in live catalog database (price hike to 350.00)
     liveCatalogProduct.price = 350.00;
-    
+
     // The cart item must still preserve its "frozen" original price of 250.00
     assertEquals(cart.items[0].price, 250.00, "Cart item price remains FROZEN at 250.00 despite catalog price changes");
     assertEquals(cart.totalPrice, 250.00, "Cart total remains frozen at 250.00");
@@ -277,6 +289,40 @@ const runTests = () => {
     assertEquals(cart.items[0].qty, 2, "Quantity incremented to 2");
     assertEquals(cart.items[0].price, 250.00, "Existing cart item price remains frozen at 250.00");
     assertEquals(cart.totalPrice, 500.00, "Total price is frozen at 500.00");
+  });
+
+  // Test 5: Stock cap, zero-stock removal, membership qty lock, and 2-decimal rounding
+  runTest("Stock Cap, Zero-Stock Removal & Currency Rounding", () => {
+    const cart = new CartSimulator({ profile: { active_membership: { discount_percentage: '15.00' } } });
+    const limitedTea = { id: 101, type: 'product', name: 'Limited Estate Reserve', price: 333.33, stock_quantity: 2 };
+    const zeroStockTea = { id: 102, type: 'product', name: 'Sold Out Blend', price: 500, stock_quantity: 0 };
+    const membership = { id: 201, type: 'membership', name: 'Maharaja Patron', price: 1000 };
+
+    // Out-of-stock item cannot be added
+    cart.addItem(zeroStockTea);
+    assertEquals(cart.items.length, 0, "Zero-stock item is not added to cart");
+
+    // Adding beyond stock cap clamps qty at stock_quantity
+    cart.addItem(limitedTea);
+    cart.addItem(limitedTea);
+    cart.addItem(limitedTea);
+    assertEquals(cart.items[0].qty, 2, "Quantity clamped at stock_quantity=2 on addItem");
+
+    cart.updateQty(limitedTea.id, 99);
+    assertEquals(cart.items[0].qty, 2, "Quantity clamped at stock_quantity=2 on updateQty");
+
+    // 2-decimal rounding check: 333.33 * 0.85 * 2 = 566.661 -> 566.66
+    assertEquals(cart.totalPrice, 566.66, "Discounted total rounds cleanly to 2 decimal places");
+
+    // Updating item whose stock dropped to 0 removes it
+    cart.items[0].stock_quantity = 0;
+    cart.updateQty(limitedTea.id, 1);
+    assertEquals(cart.items.length, 0, "Item removed when stock_quantity drops to 0");
+
+    // Membership quantity remains locked to 1
+    cart.addItem(membership);
+    cart.updateQty('membership_201', 5);
+    assertEquals(cart.items[0].qty, 1, "Membership quantity stays locked at 1");
   });
 
   // Summary

@@ -1,3 +1,4 @@
+import math
 from rest_framework import serializers
 from .models import SpiceOption, CustomBlend
 
@@ -38,7 +39,7 @@ class CreateBlendSerializer(serializers.ModelSerializer):
                 num_val = float(raw_val)
             except (TypeError, ValueError):
                 raise serializers.ValidationError(f'Spice intensity for "{key}" must be numeric (0-100).')
-            if num_val < 0 or num_val > 100:
+            if not math.isfinite(num_val) or num_val < 0 or num_val > 100:
                 raise serializers.ValidationError(f'Spice intensity for "{key}" must be between 0 and 100.')
             cleaned[key.strip()] = int(round(num_val))
         return cleaned

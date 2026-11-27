@@ -99,7 +99,7 @@ export default function Profile() {
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
-      navigate('/login');
+      navigate('/login', { state: { from: { pathname: '/profile' } }, replace: true });
       return;
     }
     if (isAuthenticated) {
@@ -543,13 +543,13 @@ export default function Profile() {
                           <div className="flex items-center gap-4">
                             <div
                               className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                                trans.transaction_type === 'earn'
+                                trans.amount >= 0
                                   ? 'bg-green-900/20 text-green-400'
                                   : 'bg-red-900/20 text-red-400'
                               }`}
                             >
                               <span className="material-symbols-outlined text-lg">
-                                {trans.transaction_type === 'earn' ? 'add' : 'remove'}
+                                {trans.amount >= 0 ? 'add' : 'remove'}
                               </span>
                             </div>
                             <div>

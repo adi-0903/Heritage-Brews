@@ -300,7 +300,7 @@ export default function Invoice() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="no-print mt-6 px-6 py-2.5 border border-[#D4AF37]/40 text-[#D4AF37] hover:bg-[#D4AF30] hover:text-black font-geometric text-[10px] uppercase tracking-widest transition-all"
+                className="no-print mt-6 px-6 py-2.5 border border-[#D4AF37]/40 text-[#D4AF37] hover:bg-[#D4AF37] hover:text-black font-geometric text-[10px] uppercase tracking-widest transition-all"
               >
                 Download Printed Archive
               </button>
