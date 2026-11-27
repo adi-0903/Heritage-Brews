@@ -236,8 +236,8 @@ export default function Reservation() {
             isPast
               ? 'opacity-25 cursor-not-allowed'
               : isSel
-                ? 'bg-[#1C1917] text-[#F5F2EB]'
-                : 'text-[#1C1917] hover:bg-[#1C1917]/10'
+                ? 'hb-btn-gold font-semibold'
+                : 'text-[#F3E6D2] hover:bg-[#D5A044]/15'
           }`}
         >
           {d}
@@ -254,7 +254,7 @@ export default function Reservation() {
     return (
       <div className="flex gap-4 h-56">
         <div className="flex-1 overflow-y-auto pr-1">
-          <span className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/50 block mb-2">
+          <span className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/65 block mb-2">
             Hour
           </span>
           <div className="space-y-1">
@@ -267,8 +267,8 @@ export default function Reservation() {
                   onClick={() => handleTimeSelect(h, Number(curMin) || 0)}
                   className={`w-full py-1.5 text-xs tabular-nums ${
                     formData.time.startsWith(`${hh}:`)
-                      ? 'bg-[#1C1917] text-[#F5F2EB]'
-                      : 'text-[#1C1917]/75 hover:bg-[#1C1917]/10'
+                      ? 'hb-btn-gold font-semibold'
+                      : 'text-[#F3E6D2]/75 hover:bg-[#D5A044]/15'
                   }`}
                 >
                   {hh}
@@ -278,7 +278,7 @@ export default function Reservation() {
           </div>
         </div>
         <div className="flex-1 overflow-y-auto pr-1">
-          <span className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/50 block mb-2">
+          <span className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/65 block mb-2">
             Minute
           </span>
           <div className="space-y-1">
@@ -291,8 +291,8 @@ export default function Reservation() {
                   onClick={() => handleTimeSelect(Number(curHour) || 12, m, true)}
                   className={`w-full py-1.5 text-xs tabular-nums ${
                     formData.time.endsWith(`:${mm}`)
-                      ? 'bg-[#1C1917] text-[#F5F2EB]'
-                      : 'text-[#1C1917]/75 hover:bg-[#1C1917]/10'
+                      ? 'hb-btn-gold font-semibold'
+                      : 'text-[#F3E6D2]/75 hover:bg-[#D5A044]/15'
                   }`}
                 >
                   {mm}
@@ -316,14 +316,14 @@ export default function Reservation() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F2EB] text-[#1C1917] font-body pt-32 pb-28">
+    <div className="min-h-screen text-[#F3E6D2] font-body pt-32 pb-28">
       <div className="max-w-3xl mx-auto px-6">
-        <header className="pb-10 border-b border-[#1C1917]/15 mb-12">
-          <p className="text-[11px] uppercase tracking-[0.24em] text-[#1C1917]/50 mb-3">
+        <header className="pb-10 border-b border-[#D5A044]/20 mb-12">
+          <p className="text-[11px] uppercase tracking-[0.26em] text-[#D5A044]/75 mb-3">
             12 Old Haveli Row · Jaipur
           </p>
           <h1 className="font-headline text-5xl sm:text-6xl font-normal tracking-tight">
-            Reserve a Table
+            Reserve a <span className="italic text-[#D5A044]">Table</span>
           </h1>
         </header>
 
@@ -333,15 +333,15 @@ export default function Reservation() {
               {steps.map((s, idx) => (
                 <span
                   key={s.id}
-                  className={idx <= currentStep ? 'text-[#1C1917] font-medium' : 'text-[#1C1917]/35'}
+                  className={idx <= currentStep ? 'text-[#D5A044] font-medium' : 'text-[#F3E6D2]/35'}
                 >
                   0{idx + 1} · {s.title}
                 </span>
               ))}
             </div>
-            <div className="h-[2px] w-full bg-[#1C1917]/12">
+            <div className="h-[2px] w-full bg-[#D5A044]/18">
               <div
-                className="h-full bg-[#1C1917] transition-all duration-300"
+                className="h-full bg-[#D5A044] transition-all duration-300"
                 style={{ width: `${(currentStep / (steps.length - 1)) * 100}%` }}
               />
             </div>
@@ -349,19 +349,19 @@ export default function Reservation() {
         )}
 
         {status.success ? (
-          <div className="border border-[#1C1917]/20 p-10 text-center space-y-6">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-[#1C1917]/50">
-              Booking Confirmed
+          <div className="hb-frame p-10 text-center space-y-6">
+            <p className="text-[11px] uppercase tracking-[0.24em] text-[#D5A044]/75">
+              Ledger Entry Confirmed
             </p>
             <h2 className="font-headline text-4xl font-normal">Your Table is Reserved</h2>
-            <p className="text-sm text-[#1C1917]/70">
+            <p className="text-sm text-[#F3E6D2]/72">
               Present this confirmation code upon arrival at the Jaipur Courtyard.
             </p>
-            <div className="border-y border-[#1C1917]/15 py-6">
-              <span className="text-[10px] uppercase tracking-[0.22em] text-[#1C1917]/50 block mb-2">
+            <div className="border-y border-[#D5A044]/20 py-6">
+              <span className="text-[10px] uppercase tracking-[0.22em] text-[#D5A044]/65 block mb-2">
                 Confirmation Code
               </span>
-              <span className="font-headline text-4xl tracking-[0.25em]">{status.code}</span>
+              <span className="font-headline text-4xl text-[#D5A044] tracking-[0.25em]">{status.code}</span>
             </div>
             <button
               type="button"
@@ -369,34 +369,34 @@ export default function Reservation() {
                 setStatus({ loading: false, success: false, error: null, code: null });
                 setCurrentStep(0);
               }}
-              className="px-8 py-3 border border-[#1C1917] text-[11px] uppercase tracking-[0.18em] hover:bg-[#1C1917] hover:text-[#F5F2EB] transition-colors"
+              className="px-8 py-3 border border-[#D5A044]/50 text-[#D5A044] text-[11px] uppercase tracking-[0.18em] hover:bg-[#D5A044] hover:text-[#180407] transition-colors"
             >
               Make Another Reservation
             </button>
           </div>
         ) : (
-          <div className="border border-[#1C1917]/15 p-7 sm:p-10 space-y-8">
-            <h2 className="font-headline text-3xl font-normal border-b border-[#1C1917]/12 pb-4">
+          <div className="hb-frame p-7 sm:p-10 space-y-8">
+            <h2 className="font-headline text-3xl font-normal text-[#D5A044] border-b border-[#D5A044]/16 pb-4">
               {steps[currentStep].title}
             </h2>
 
             {currentStep === 0 && (
               <div className="space-y-6">
                 <div>
-                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block mb-2">
+                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#D5A044]/70 block mb-2">
                     Full Name
                   </label>
                   <input
                     name="patron_name"
                     value={formData.patron_name}
                     onChange={handleChange}
-                    className="w-full bg-transparent border-b border-[#1C1917]/25 py-3 text-base text-[#1C1917] focus:border-[#1C1917] focus:ring-0 outline-none"
+                    className="w-full bg-transparent border-b border-[#D5A044]/30 py-3 text-base text-[#F3E6D2] focus:border-[#D5A044] focus:ring-0 outline-none placeholder-[#F3E6D2]/30"
                     placeholder="Guest full name"
                     required
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block mb-2">
+                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#D5A044]/70 block mb-2">
                     Phone Number
                   </label>
                   <input
@@ -404,7 +404,7 @@ export default function Reservation() {
                     value={formData.contact_number}
                     onChange={handleChange}
                     maxLength={15}
-                    className="w-full bg-transparent border-b border-[#1C1917]/25 py-3 text-base text-[#1C1917] focus:border-[#1C1917] focus:ring-0 outline-none tabular-nums"
+                    className="w-full bg-transparent border-b border-[#D5A044]/30 py-3 text-base text-[#F3E6D2] focus:border-[#D5A044] focus:ring-0 outline-none tabular-nums placeholder-[#F3E6D2]/30"
                     placeholder="+91 98765 43210"
                     type="tel"
                     required
@@ -416,55 +416,55 @@ export default function Reservation() {
             {currentStep === 1 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-50">
                 <div className="space-y-2 relative" ref={calendarRef}>
-                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block">
+                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#D5A044]/70 block">
                     Date
                   </label>
                   <button
                     type="button"
-                    className="w-full flex items-center justify-between border-b border-[#1C1917]/25 py-3 text-left"
+                    className="w-full flex items-center justify-between border-b border-[#D5A044]/30 py-3 text-left"
                     onClick={() => {
                       setIsCalendarOpen((o) => !o);
                       setIsTimePickerOpen(false);
                     }}
                   >
-                    <span className={formData.date ? 'text-[#1C1917]' : 'text-[#1C1917]/40'}>
+                    <span className={formData.date ? 'text-[#F3E6D2]' : 'text-[#F3E6D2]/40'}>
                       {formData.date ? formatReadableLocalDate(formData.date) : 'Choose Date'}
                     </span>
-                    <span className="material-symbols-outlined text-lg text-[#1C1917]/60">calendar_today</span>
+                    <span className="material-symbols-outlined text-lg text-[#D5A044]/75">calendar_today</span>
                   </button>
                   {availability && (
-                    <p className="text-[11px] text-[#1C1917]/65 pt-1">
+                    <p className="text-[11px] text-[#D5A044]/80 pt-1">
                       {availability.is_available
                         ? `${availability.available} tables available`
                         : 'This date is fully booked. Choose another date.'}
                     </p>
                   )}
                   {isCalendarOpen && (
-                    <div className="absolute top-full left-0 mt-2 w-full max-w-[300px] sm:w-72 bg-[#F5F2EB] border border-[#1C1917]/25 p-4 z-[100]">
+                    <div className="absolute top-full left-0 mt-2 w-full max-w-[300px] sm:w-72 bg-[#180407] border border-[#D5A044]/35 p-4 z-[100]">
                       <div className="flex items-center justify-between mb-4">
                         <button
                           type="button"
                           aria-label="Previous month"
                           onClick={() => changeMonth(-1)}
-                          className="p-1 text-[#1C1917]"
+                          className="p-1 text-[#D5A044]"
                         >
                           <span className="material-symbols-outlined text-lg">chevron_left</span>
                         </button>
-                        <span className="text-xs uppercase tracking-[0.16em]">
+                        <span className="text-xs uppercase tracking-[0.16em] text-[#D5A044]">
                           {viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
                         </span>
                         <button
                           type="button"
                           aria-label="Next month"
                           onClick={() => changeMonth(1)}
-                          className="p-1 text-[#1C1917]"
+                          className="p-1 text-[#D5A044]"
                         >
                           <span className="material-symbols-outlined text-lg">chevron_right</span>
                         </button>
                       </div>
                       <div className="grid grid-cols-7 gap-1 text-center">
                         {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, idx) => (
-                          <div key={idx} className="text-[10px] text-[#1C1917]/45 p-1">
+                          <div key={idx} className="text-[10px] text-[#D5A044]/55 p-1">
                             {d}
                           </div>
                         ))}
@@ -475,24 +475,24 @@ export default function Reservation() {
                 </div>
 
                 <div className="space-y-2 relative" ref={timeRef}>
-                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block">
+                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#D5A044]/70 block">
                     Time (10:00 – 23:00)
                   </label>
                   <button
                     type="button"
-                    className="w-full flex items-center justify-between border-b border-[#1C1917]/25 py-3 text-left"
+                    className="w-full flex items-center justify-between border-b border-[#D5A044]/30 py-3 text-left"
                     onClick={() => {
                       setIsTimePickerOpen((o) => !o);
                       setIsCalendarOpen(false);
                     }}
                   >
-                    <span className={formData.time ? 'text-[#1C1917]' : 'text-[#1C1917]/40'}>
+                    <span className={formData.time ? 'text-[#F3E6D2]' : 'text-[#F3E6D2]/40'}>
                       {formData.time || 'Choose Time'}
                     </span>
-                    <span className="material-symbols-outlined text-lg text-[#1C1917]/60">schedule</span>
+                    <span className="material-symbols-outlined text-lg text-[#D5A044]/75">schedule</span>
                   </button>
                   {isTimePickerOpen && (
-                    <div className="absolute top-full right-0 mt-2 w-full max-w-[260px] sm:w-64 bg-[#F5F2EB] border border-[#1C1917]/25 p-4 z-[100]">
+                    <div className="absolute top-full right-0 mt-2 w-full max-w-[260px] sm:w-64 bg-[#180407] border border-[#D5A044]/35 p-4 z-[100]">
                       {renderTimePicker()}
                     </div>
                   )}
@@ -504,28 +504,28 @@ export default function Reservation() {
               <div className="space-y-6 relative z-40">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="relative" ref={guestRef}>
-                    <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block mb-2">
+                    <label className="text-[11px] uppercase tracking-[0.18em] text-[#D5A044]/70 block mb-2">
                       Party Size
                     </label>
                     <button
                       type="button"
-                      className="w-full flex items-center justify-between border-b border-[#1C1917]/25 py-3 text-left"
+                      className="w-full flex items-center justify-between border-b border-[#D5A044]/30 py-3 text-left"
                       onClick={() => setIsGuestOpen((o) => !o)}
                     >
-                      <span className={formData.guests ? 'text-[#1C1917]' : 'text-[#1C1917]/40'}>
+                      <span className={formData.guests ? 'text-[#F3E6D2]' : 'text-[#F3E6D2]/40'}>
                         {formData.guests
                           ? guestOptions.find((o) => o.value === formData.guests)?.label
                           : 'Select guests'}
                       </span>
-                      <span className="material-symbols-outlined text-lg text-[#1C1917]/60">expand_more</span>
+                      <span className="material-symbols-outlined text-lg text-[#D5A044]/75">expand_more</span>
                     </button>
                     {isGuestOpen && (
-                      <div className="absolute top-full left-0 right-0 mt-1 bg-[#F5F2EB] border border-[#1C1917]/25 z-[100]">
+                      <div className="absolute top-full left-0 right-0 mt-1 bg-[#180407] border border-[#D5A044]/35 z-[100]">
                         {guestOptions.map((opt) => (
                           <button
                             type="button"
                             key={opt.value}
-                            className="w-full text-left px-4 py-3 text-sm hover:bg-[#1C1917]/5"
+                            className="w-full text-left px-4 py-3 text-sm text-[#F3E6D2] hover:bg-[#D5A044]/15"
                             onClick={() => handleSelectOption('guests', opt.value)}
                           >
                             {opt.label}
@@ -536,28 +536,28 @@ export default function Reservation() {
                   </div>
 
                   <div className="relative" ref={scopeRef}>
-                    <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block mb-2">
+                    <label className="text-[11px] uppercase tracking-[0.18em] text-[#D5A044]/70 block mb-2">
                       Seating Scope
                     </label>
                     <button
                       type="button"
-                      className="w-full flex items-center justify-between border-b border-[#1C1917]/25 py-3 text-left"
+                      className="w-full flex items-center justify-between border-b border-[#D5A044]/30 py-3 text-left"
                       onClick={() => setIsScopeOpen((o) => !o)}
                     >
-                      <span className={formData.scope ? 'text-[#1C1917]' : 'text-[#1C1917]/40'}>
+                      <span className={formData.scope ? 'text-[#F3E6D2]' : 'text-[#F3E6D2]/40'}>
                         {formData.scope
                           ? scopeOptions.find((o) => o.value === formData.scope)?.label
                           : 'Select seating'}
                       </span>
-                      <span className="material-symbols-outlined text-lg text-[#1C1917]/60">expand_more</span>
+                      <span className="material-symbols-outlined text-lg text-[#D5A044]/75">expand_more</span>
                     </button>
                     {isScopeOpen && (
-                      <div className="absolute top-full left-0 right-0 mt-1 bg-[#F5F2EB] border border-[#1C1917]/25 z-[100]">
+                      <div className="absolute top-full left-0 right-0 mt-1 bg-[#180407] border border-[#D5A044]/35 z-[100]">
                         {scopeOptions.map((opt) => (
                           <button
                             type="button"
                             key={opt.value}
-                            className="w-full text-left px-4 py-3 text-sm hover:bg-[#1C1917]/5"
+                            className="w-full text-left px-4 py-3 text-sm text-[#F3E6D2] hover:bg-[#D5A044]/15"
                             onClick={() => handleSelectOption('scope', opt.value)}
                           >
                             {opt.label}
@@ -569,28 +569,28 @@ export default function Reservation() {
                 </div>
 
                 <div className="relative" ref={occasionRef}>
-                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block mb-2">
+                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#D5A044]/70 block mb-2">
                     Occasion
                   </label>
                   <button
                     type="button"
-                    className="w-full flex items-center justify-between border-b border-[#1C1917]/25 py-3 text-left"
+                    className="w-full flex items-center justify-between border-b border-[#D5A044]/30 py-3 text-left"
                     onClick={() => setIsOccasionOpen((o) => !o)}
                   >
-                    <span className={formData.occasion ? 'text-[#1C1917]' : 'text-[#1C1917]/40'}>
+                    <span className={formData.occasion ? 'text-[#F3E6D2]' : 'text-[#F3E6D2]/40'}>
                       {formData.occasion
                         ? occasionOptions.find((o) => o.value === formData.occasion)?.label
                         : 'Select occasion'}
                     </span>
-                    <span className="material-symbols-outlined text-lg text-[#1C1917]/60">expand_more</span>
+                    <span className="material-symbols-outlined text-lg text-[#D5A044]/75">expand_more</span>
                   </button>
                   {isOccasionOpen && (
-                    <div className="absolute top-full left-0 right-0 mt-1 bg-[#F5F2EB] border border-[#1C1917]/25 z-[100]">
+                    <div className="absolute top-full left-0 right-0 mt-1 bg-[#180407] border border-[#D5A044]/35 z-[100]">
                       {occasionOptions.map((opt) => (
                         <button
                           type="button"
                           key={opt.value}
-                          className="w-full text-left px-4 py-3 text-sm hover:bg-[#1C1917]/5"
+                          className="w-full text-left px-4 py-3 text-sm text-[#F3E6D2] hover:bg-[#D5A044]/15"
                           onClick={() => handleSelectOption('occasion', opt.value)}
                         >
                           {opt.label}
@@ -601,14 +601,14 @@ export default function Reservation() {
                 </div>
 
                 <div>
-                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/55 block mb-2">
+                  <label className="text-[11px] uppercase tracking-[0.18em] text-[#D5A044]/70 block mb-2">
                     Dietary or Seating Notes
                   </label>
                   <textarea
                     name="notes"
                     value={formData.notes}
                     onChange={handleChange}
-                    className="w-full bg-transparent border border-[#1C1917]/20 p-3 text-sm text-[#1C1917] focus:border-[#1C1917] focus:ring-0 outline-none resize-none"
+                    className="w-full bg-[#180407] border border-[#D5A044]/25 p-3 text-sm text-[#F3E6D2] focus:border-[#D5A044] focus:ring-0 outline-none resize-none placeholder-[#F3E6D2]/30"
                     placeholder="Optional notes..."
                     rows="2"
                   />
@@ -618,38 +618,38 @@ export default function Reservation() {
 
             {currentStep === 3 && (
               <div className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 border-b border-[#1C1917]/12 pb-6 text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 border-b border-[#D5A044]/16 pb-6 text-sm">
                   <div>
-                    <span className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/50 block">Patron</span>
-                    <p className="font-headline text-2xl mt-1">{formData.patron_name}</p>
-                    <p className="text-[#1C1917]/65 tabular-nums">{formData.contact_number}</p>
+                    <span className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/65 block">Patron</span>
+                    <p className="font-headline text-2xl mt-1 text-[#F3E6D2]">{formData.patron_name}</p>
+                    <p className="text-[#F3E6D2]/65 tabular-nums">{formData.contact_number}</p>
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/50 block">Appointment</span>
-                    <p className="font-headline text-2xl mt-1">
+                    <span className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/65 block">Appointment</span>
+                    <p className="font-headline text-2xl mt-1 text-[#D5A044]">
                       {formatReadableLocalDate(formData.date)} · {formData.time}
                     </p>
-                    <p className="text-[#1C1917]/65">
+                    <p className="text-[#F3E6D2]/65">
                       {guestOptions.find((o) => o.value === formData.guests)?.label} ·{' '}
                       {scopeOptions.find((o) => o.value === formData.scope)?.label}
                     </p>
                   </div>
                 </div>
                 {formData.notes && (
-                  <p className="text-sm text-[#1C1917]/75">Notes: {formData.notes}</p>
+                  <p className="text-sm text-[#F3E6D2]/78">Notes: {formData.notes}</p>
                 )}
                 {status.error && (
-                  <div className="p-4 border border-[#1C1917] text-xs">{status.error}</div>
+                  <div className="p-4 border border-[#D5A044] text-xs">{status.error}</div>
                 )}
               </div>
             )}
 
-            <div className="flex items-center justify-between pt-6 border-t border-[#1C1917]/12">
+            <div className="flex items-center justify-between pt-6 border-t border-[#D5A044]/16">
               <button
                 type="button"
                 onClick={prevStep}
                 disabled={currentStep === 0}
-                className="text-[11px] uppercase tracking-[0.18em] text-[#1C1917]/70 hover:text-[#1C1917] disabled:opacity-0"
+                className="text-[11px] uppercase tracking-[0.18em] text-[#F3E6D2]/70 hover:text-[#D5A044] disabled:opacity-0"
               >
                 ← Back
               </button>
@@ -659,16 +659,16 @@ export default function Reservation() {
                   type="button"
                   onClick={handleSubmit}
                   disabled={status.loading}
-                  className="px-8 py-3.5 bg-[#1C1917] text-[#F5F2EB] text-[11px] uppercase tracking-[0.18em] disabled:opacity-40"
+                  className="px-8 py-3.5 hb-btn-gold text-[11px] uppercase tracking-[0.18em] font-semibold disabled:opacity-40"
                 >
-                  {status.loading ? 'Confirming...' : 'Confirm Reservation'}
+                  {status.loading ? 'Recording Entry...' : 'Confirm Reservation'}
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={nextStep}
                   disabled={!isStepValid()}
-                  className="px-8 py-3.5 bg-[#1C1917] text-[#F5F2EB] text-[11px] uppercase tracking-[0.18em] disabled:opacity-25"
+                  className="px-8 py-3.5 hb-btn-gold text-[11px] uppercase tracking-[0.18em] font-semibold disabled:opacity-25"
                 >
                   Continue →
                 </button>
@@ -678,11 +678,11 @@ export default function Reservation() {
         )}
 
         {/* Existing Reservation Lookup */}
-        <section className="mt-14 border border-[#1C1917]/15 p-6 sm:p-8">
+        <section className="mt-14 hb-frame p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h3 className="font-headline text-2xl font-normal">Manage Existing Booking</h3>
-              <p className="text-xs text-[#1C1917]/55 mt-1">
+              <h3 className="font-headline text-2xl font-normal text-[#D5A044]">Manage Existing Booking</h3>
+              <p className="text-xs text-[#F3E6D2]/60 mt-1">
                 Enter your confirmation code (e.g. HB1234) to check status or cancel.
               </p>
             </div>
@@ -693,27 +693,27 @@ export default function Reservation() {
                 onChange={(e) => setLookupCode(e.target.value)}
                 placeholder="HB1234"
                 aria-label="Reservation confirmation code"
-                className="bg-transparent border border-[#1C1917]/25 px-3 py-2 text-sm uppercase tracking-widest w-36 focus:border-[#1C1917] focus:ring-0"
+                className="bg-[#180407] border border-[#D5A044]/30 px-3 py-2 text-sm uppercase tracking-widest w-36 text-[#F3E6D2] placeholder-[#F3E6D2]/35 focus:border-[#D5A044] focus:ring-0"
               />
               <button
                 type="submit"
                 disabled={lookupLoading || !lookupCode.trim()}
-                className="px-5 py-2 bg-[#1C1917] text-[#F5F2EB] text-[11px] uppercase tracking-[0.16em] disabled:opacity-40"
+                className="px-5 py-2 hb-btn-gold text-[11px] uppercase tracking-[0.16em] font-semibold disabled:opacity-40"
               >
                 {lookupLoading ? 'Checking...' : 'Lookup'}
               </button>
             </form>
           </div>
 
-          {lookupError && <p className="text-xs text-[#1C1917] underline mt-3">{lookupError}</p>}
+          {lookupError && <p className="text-xs text-[#D5A044] underline mt-3">{lookupError}</p>}
 
           {lookupResult && (
-            <div className="mt-5 pt-5 border-t border-[#1C1917]/12 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-sm">
+            <div className="mt-5 pt-5 border-t border-[#D5A044]/16 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-sm">
               <div>
-                <p className="font-medium">
-                  {lookupResult.patron_name} · <span className="uppercase">{lookupResult.status}</span>
+                <p className="font-medium text-[#F3E6D2]">
+                  {lookupResult.patron_name} · <span className="uppercase text-[#D5A044]">{lookupResult.status}</span>
                 </p>
-                <p className="text-xs text-[#1C1917]/60 mt-0.5">
+                <p className="text-xs text-[#F3E6D2]/65 mt-0.5">
                   {formatReadableLocalDate(lookupResult.date)} · {lookupResult.time_or_duration} · {lookupResult.guests} guests
                 </p>
               </div>
@@ -722,7 +722,7 @@ export default function Reservation() {
                   type="button"
                   disabled={lookupLoading}
                   onClick={handleCancelByCode}
-                  className="px-4 py-2 border border-[#1C1917]/30 hover:bg-[#1C1917] hover:text-[#F5F2EB] text-[10px] uppercase tracking-[0.16em] transition-colors"
+                  className="px-4 py-2 border border-[#D5A044]/40 text-[#D5A044] hover:bg-[#D5A044] hover:text-[#180407] text-[10px] uppercase tracking-[0.16em] transition-colors"
                 >
                   Cancel Booking
                 </button>

@@ -16,7 +16,7 @@ export default function ArchivistSanctuary() {
       role: 'model',
       parts: [
         {
-          text: 'Welcome to the Sanctuary. Ask about harvest origins, spice pairings, or have me add any tea directly to your bag.',
+          text: 'Welcome to the Sanctuary. Ask about harvest origins, spice pairings, or have me add any tea directly to your selection.',
         },
       ],
     },
@@ -67,7 +67,7 @@ export default function ArchivistSanctuary() {
           setConfirmation(`${product.name} is currently out of stock.`);
         } else {
           addItem({ ...product, type: 'product', cartKey: `product_${product.id}` });
-          setConfirmation(`Added ${product.name} to your bag.`);
+          setConfirmation(`Added ${product.name} to your selection.`);
         }
         if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
         confirmTimerRef.current = setTimeout(() => setConfirmation(''), 4000);
@@ -115,21 +115,21 @@ export default function ArchivistSanctuary() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F2EB] text-[#1C1917] font-body flex flex-col pt-28 pb-12">
+    <div className="min-h-screen text-[#F3E6D2] font-body flex flex-col pt-28 pb-12">
       {/* Header */}
-      <header className="max-w-3xl mx-auto w-full px-6 pb-8 border-b border-[#1C1917]/12">
-        <p className="text-[11px] uppercase tracking-[0.22em] text-[#1C1917]/50 mb-2">
-          Tea Concierge
+      <header className="max-w-3xl mx-auto w-full px-6 pb-8 border-b border-[#D5A044]/20">
+        <p className="text-[11px] uppercase tracking-[0.24em] text-[#D5A044]/75 mb-2">
+          Private Tea Concierge
         </p>
         <h1 className="font-headline text-4xl sm:text-5xl font-normal">
-          The Archivist&apos;s Sanctuary
+          The Archivist&apos;s <span className="italic text-[#D5A044]">Sanctuary</span>
         </h1>
       </header>
 
       {/* Confirmation Banner */}
       {confirmation && (
         <div className="max-w-3xl mx-auto w-full px-6 pt-4">
-          <div className="bg-[#1C1917] text-[#F5F2EB] px-5 py-3 text-xs uppercase tracking-[0.16em]">
+          <div className="hb-btn-gold px-5 py-3 text-xs uppercase tracking-[0.16em] font-semibold">
             {confirmation}
           </div>
         </div>
@@ -146,8 +146,8 @@ export default function ArchivistSanctuary() {
               <div
                 className={`max-w-[85%] px-6 py-4 text-sm leading-relaxed ${
                   chat.role === 'user'
-                    ? 'bg-[#1C1917] text-[#F5F2EB]'
-                    : 'border border-[#1C1917]/15 bg-[#F5F2EB] text-[#1C1917]'
+                    ? 'hb-btn-gold'
+                    : 'hb-frame text-[#F3E6D2]'
                 }`}
               >
                 <p className={chat.role === 'model' ? 'font-headline text-xl leading-relaxed' : ''}>
@@ -157,7 +157,7 @@ export default function ArchivistSanctuary() {
             </div>
           ))}
           {loading && (
-            <div className="text-xs uppercase tracking-[0.18em] text-[#1C1917]/45">
+            <div className="text-xs uppercase tracking-[0.18em] text-[#D5A044]/60">
               Consulting archive...
             </div>
           )}
@@ -166,7 +166,7 @@ export default function ArchivistSanctuary() {
       </div>
 
       {/* Suggestions & Input */}
-      <div className="max-w-3xl mx-auto w-full px-6 pt-4 border-t border-[#1C1917]/12 space-y-4">
+      <div className="max-w-3xl mx-auto w-full px-6 pt-4 border-t border-[#D5A044]/20 space-y-4">
         <div className="flex flex-wrap gap-2">
           {SUGGESTIONS.map((suggestion, idx) => (
             <button
@@ -176,26 +176,26 @@ export default function ArchivistSanctuary() {
                 setMessage(suggestion);
                 inputRef.current?.focus();
               }}
-              className="px-3 py-1.5 border border-[#1C1917]/20 text-[11px] text-[#1C1917]/70 hover:border-[#1C1917] hover:text-[#1C1917] transition-colors text-left"
+              className="px-3 py-1.5 border border-[#D5A044]/28 text-[11px] text-[#F3E6D2]/78 hover:border-[#D5A044] hover:text-[#D5A044] transition-colors text-left"
             >
               {suggestion}
             </button>
           ))}
         </div>
 
-        <form onSubmit={handleSend} className="flex items-center gap-3 border border-[#1C1917]/25 px-4 py-2 focus-within:border-[#1C1917]">
+        <form onSubmit={handleSend} className="flex items-center gap-3 bg-[#180407] border border-[#D5A044]/35 px-4 py-2 focus-within:border-[#D5A044]">
           <input
             ref={inputRef}
             type="text"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Ask the Archivist about estates, pairings, or harvests..."
-            className="flex-1 bg-transparent border-0 text-sm text-[#1C1917] placeholder-[#1C1917]/40 focus:ring-0 py-2"
+            placeholder="Inquire about estates, pairings, or harvests..."
+            className="flex-1 bg-transparent border-0 text-sm text-[#F3E6D2] placeholder-[#F3E6D2]/40 focus:ring-0 py-2"
           />
           <button
             type="submit"
             disabled={loading}
-            className="px-5 py-2 bg-[#1C1917] text-[#F5F2EB] text-[11px] uppercase tracking-[0.18em] disabled:opacity-40"
+            className="px-5 py-2 hb-btn-gold text-[11px] uppercase tracking-[0.18em] font-semibold disabled:opacity-40"
           >
             Send
           </button>

@@ -20,7 +20,7 @@ export default function Gifts() {
       setHampers(hampersArray);
     } catch (err) {
       console.error('Failed to fetch gift hampers:', err);
-      setError('Unable to load gift curations right now. Please try again.');
+      setError('Unable to unveil our gift curations right now. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -40,50 +40,52 @@ export default function Gifts() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F2EB] text-[#1C1917] font-body pt-32 pb-28">
+    <div className="min-h-screen text-[#F3E6D2] font-body pt-32 pb-28">
       {/* Header */}
-      <header className="max-w-screen-xl mx-auto px-6 sm:px-10 pb-14 border-b border-[#1C1917]/15">
-        <p className="text-[11px] uppercase tracking-[0.24em] text-[#1C1917]/50 mb-4">
-          Curated Gifting
-        </p>
+      <header className="max-w-screen-xl mx-auto px-6 sm:px-10 pb-14">
+        <div className="flex items-center gap-4 text-[11px] uppercase tracking-[0.26em] text-[#D5A044]/85 mb-4">
+          <span>उपहार · The Art of Giving</span>
+          <span className="h-px w-16 bg-gradient-to-r from-[#D5A044]/75 to-transparent" />
+        </div>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <h1 className="font-headline text-5xl sm:text-7xl font-normal tracking-tight leading-none">
-            Curations &amp; Hampers
+            Curations &amp; <span className="italic text-[#D5A044]">Hampers</span>
           </h1>
-          <p className="text-sm text-[#1C1917]/65 max-w-md leading-relaxed">
-            Hand-packed boxes wrapped in unbleached handmade paper and woven jute, ready for ceremonial and personal gifting.
+          <p className="text-sm text-[#F3E6D2]/72 max-w-md leading-relaxed">
+            Artisanal keepsake trunks wrapped in handmade cotton paper and woven jute, preserving warmth and hospitality.
           </p>
         </div>
+        <div className="hb-horizon mt-12 opacity-75" />
       </header>
 
       {/* Hampers Grid */}
-      <section className="max-w-screen-xl mx-auto px-6 sm:px-10 pt-16">
+      <section className="max-w-screen-xl mx-auto px-6 sm:px-10 pt-8">
         {loading ? (
-          <div className="py-24 text-center text-xs uppercase tracking-[0.22em] text-[#1C1917]/55">
-            Loading curations...
+          <div className="py-24 text-center text-xs uppercase tracking-[0.22em] text-[#D5A044]/70">
+            Unveiling curations...
           </div>
         ) : error ? (
-          <div className="max-w-md mx-auto py-16 text-center space-y-4 border border-[#1C1917]/15 p-8">
-            <p className="text-sm text-[#1C1917]/75">{error}</p>
+          <div className="max-w-md mx-auto py-16 text-center space-y-4 hb-frame p-8">
+            <p className="text-sm text-[#F3E6D2]/80">{error}</p>
             <button
               type="button"
               onClick={fetchGifts}
-              className="px-6 py-2.5 bg-[#1C1917] text-[#F5F2EB] text-[11px] uppercase tracking-[0.18em]"
+              className="px-6 py-2.5 hb-btn-gold text-[11px] uppercase tracking-[0.18em] font-semibold"
             >
               Retry
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {hampers.map((hamper) => {
               const outOfStock = hamper.stock_quantity === 0;
               return (
                 <div
                   key={hamper.id}
-                  className="flex flex-col justify-between border border-[#1C1917]/15 bg-[#F5F2EB]"
+                  className="flex flex-col justify-between hb-frame overflow-hidden"
                 >
                   <div>
-                    <div className="aspect-[4/5] w-full overflow-hidden border-b border-[#1C1917]/12 bg-[#1C1917]/[0.03] relative">
+                    <div className="aspect-[4/5] w-full overflow-hidden border-b border-[#D5A044]/18 bg-[#180407]">
                       <img
                         src={resolveImageSrc(hamper.image || hamper.image_url, '/images/shahi_diwali_ai.webp')}
                         alt={hamper.name}
@@ -92,26 +94,26 @@ export default function Gifts() {
                         onError={(e) => {
                           e.currentTarget.src = '/images/shahi_diwali_ai.webp';
                         }}
-                        className={`w-full h-full object-cover ${outOfStock ? 'grayscale opacity-45' : ''}`}
+                        className={`w-full h-full object-cover ${outOfStock ? 'grayscale opacity-35' : 'brightness-[0.92]'}`}
                       />
                     </div>
 
                     <div className="p-6 space-y-3">
-                      <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/50">
-                        <span>{hamper.occasion || 'Occasion'}</span>
-                        {outOfStock && <span>Unavailable</span>}
+                      <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/75">
+                        <span>{hamper.occasion || 'Heritage'}</span>
+                        {outOfStock && <span>Archive Sealed</span>}
                       </div>
 
                       <div className="flex justify-between items-baseline gap-3">
-                        <h2 className="font-headline text-2xl font-normal text-[#1C1917]">
+                        <h2 className="font-headline text-2xl font-normal text-[#F3E6D2]">
                           {hamper.name}
                         </h2>
-                        <span className="text-sm tabular-nums text-[#1C1917] flex-shrink-0">
+                        <span className="text-sm tabular-nums text-[#D5A044] flex-shrink-0 font-semibold">
                           ₹{hamper.price}
                         </span>
                       </div>
 
-                      <p className="text-sm text-[#1C1917]/65 leading-relaxed line-clamp-3">
+                      <p className="text-sm text-[#F3E6D2]/68 leading-relaxed line-clamp-3">
                         {hamper.description}
                       </p>
                     </div>
@@ -122,13 +124,13 @@ export default function Gifts() {
                       type="button"
                       onClick={() => handleAddHamper(hamper)}
                       disabled={outOfStock}
-                      className={`w-full py-3.5 text-[11px] uppercase tracking-[0.18em] font-medium transition-colors ${
+                      className={`w-full py-3.5 text-[11px] uppercase tracking-[0.18em] font-semibold transition-opacity ${
                         outOfStock
-                          ? 'border border-[#1C1917]/15 text-[#1C1917]/35 cursor-not-allowed'
-                          : 'bg-[#1C1917] text-[#F5F2EB] hover:opacity-85'
+                          ? 'rounded-full border border-[#D5A044]/15 text-[#F3E6D2]/35 cursor-not-allowed'
+                          : 'hb-btn-gold'
                       }`}
                     >
-                      {outOfStock ? 'Sold Out' : 'Add to Bag'}
+                      {outOfStock ? 'Sold Out' : 'Add to Selection'}
                     </button>
                   </div>
                 </div>
@@ -138,19 +140,19 @@ export default function Gifts() {
         )}
 
         {/* Bespoke CTA */}
-        <div className="mt-20 pt-12 border-t border-[#1C1917]/15 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="mt-16 hb-frame p-8 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <h3 className="font-headline text-3xl font-normal">Prefer a custom blend?</h3>
-            <p className="text-sm text-[#1C1917]/65 mt-1">
-              Compose your own spiced masala chai ratios in the atelier before adding to a hamper.
+            <h3 className="font-headline text-3xl font-normal italic text-[#D5A044]">Prefer a bespoke spice blend?</h3>
+            <p className="text-sm text-[#F3E6D2]/72 mt-1">
+              Compose custom cardamom, saffron, and ginger ratios before sealing your gift trunk.
             </p>
           </div>
           <button
             type="button"
             onClick={() => navigate('/chai-masala')}
-            className="self-start md:self-auto px-8 py-3.5 border border-[#1C1917] text-[#1C1917] hover:bg-[#1C1917] hover:text-[#F5F2EB] transition-colors text-[11px] uppercase tracking-[0.18em]"
+            className="self-start md:self-auto px-8 py-3.5 hb-btn-outline text-[11px] uppercase tracking-[0.18em] font-medium"
           >
-            Compose Custom Blend
+            Compose Custom Blend →
           </button>
         </div>
       </section>

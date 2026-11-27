@@ -1,7 +1,8 @@
 .cart-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(28, 25, 23, 0.35);
+  background: rgba(14, 2, 5, 0.78);
+  backdrop-filter: blur(4px);
   z-index: 1100;
   animation: fadeIn 0.2s ease;
 }
@@ -13,13 +14,15 @@
   width: 440px;
   max-width: 96vw;
   height: 100vh;
-  background: #F5F2EB;
+  background:
+    radial-gradient(ellipse 90% 45% at 100% 0%, rgba(157, 24, 52, 0.35), transparent 65%),
+    linear-gradient(165deg, #570B19 0%, #180407 48%, #180407 100%);
   z-index: 1200;
   display: flex;
   flex-direction: column;
-  border-left: 1px solid rgba(28, 25, 23, 0.14);
+  border-left: 1px solid rgba(213, 160, 68, 0.28);
   animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  color: #1C1917;
+  color: #F3E6D2;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -33,28 +36,28 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.75rem;
-  border-bottom: 1px solid rgba(28, 25, 23, 0.12);
+  border-bottom: 1px solid rgba(213, 160, 68, 0.18);
 }
 
 .cart-drawer__title {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 1.75rem;
   font-weight: 400;
-  color: #1C1917;
+  color: #D5A044;
   line-height: 1;
 }
 
 .cart-drawer__count {
   font-size: 0.7rem;
-  color: rgba(28, 25, 23, 0.5);
+  color: rgba(243, 230, 210, 0.6);
   text-transform: uppercase;
   letter-spacing: 0.18em;
 }
 
 .cart-drawer__close {
   background: none;
-  color: #1C1917;
-  opacity: 0.6;
+  color: #D5A044;
+  opacity: 0.75;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -87,7 +90,7 @@
   align-items: center;
   gap: 1rem;
   padding: 1.25rem 0;
-  border-bottom: 1px solid rgba(28, 25, 23, 0.1);
+  border-bottom: 1px solid rgba(213, 160, 68, 0.14);
 }
 
 .cart-item__info {
@@ -102,9 +105,10 @@
   width: 56px;
   height: 56px;
   flex-shrink: 0;
-  border: 1px solid rgba(28, 25, 23, 0.12);
+  border-radius: 0.625rem;
+  border: 1px solid rgba(213, 160, 68, 0.28);
   overflow: hidden;
-  background: rgba(28, 25, 23, 0.04);
+  background: #180407;
 }
 
 .cart-item__img {
@@ -117,30 +121,31 @@
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 1.15rem;
   font-weight: 500;
-  color: #1C1917;
+  color: #F3E6D2;
   line-height: 1.2;
   margin-bottom: 0.2rem;
 }
 
 .cart-item__price {
   font-size: 0.8rem;
-  color: rgba(28, 25, 23, 0.65);
+  color: #D5A044;
 }
 
 .cart-item__controls {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  border: 1px solid rgba(28, 25, 23, 0.2);
-  padding: 3px 8px;
+  border-radius: 9999px;
+  border: 1px solid rgba(213, 160, 68, 0.32);
+  padding: 3px 10px;
 }
 
 .cart-item__controls button {
-  color: #1C1917;
+  color: #D5A044;
   font-size: 0.95rem;
   background: none;
   cursor: pointer;
-  opacity: 0.7;
+  opacity: 0.85;
 }
 
 .cart-item__controls button:hover {
@@ -155,7 +160,7 @@
 
 .cart-item__remove {
   background: none;
-  color: rgba(28, 25, 23, 0.45);
+  color: rgba(243, 230, 210, 0.45);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -163,13 +168,13 @@
 }
 
 .cart-item__remove:hover {
-  color: #1C1917;
+  color: #D5A044;
 }
 
 .cart-drawer__footer {
   padding: 1.5rem 1.75rem 1.75rem;
-  background: #F5F2EB;
-  border-top: 1px solid rgba(28, 25, 23, 0.14);
+  background: rgba(24, 4, 7, 0.94);
+  border-top: 1px solid rgba(213, 160, 68, 0.22);
 }
 
 .cart-drawer__total {
@@ -183,19 +188,19 @@
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  color: rgba(28, 25, 23, 0.6);
+  color: rgba(243, 230, 210, 0.68);
 }
 
 .cart-drawer__total-price {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 1.75rem;
   font-weight: 500;
-  color: #1C1917;
+  color: #D5A044;
 }
 
 .cart-drawer__delivery-note {
   font-size: 0.72rem;
-  color: rgba(28, 25, 23, 0.55);
+  color: rgba(243, 230, 210, 0.58);
   margin-bottom: 1.25rem;
 }
 
@@ -204,15 +209,17 @@
   width: 100%;
   padding: 0.95rem 1.25rem;
   text-align: center;
-  background: #1C1917;
-  color: #F5F2EB;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #E2B765 0%, #D5A044 55%, #B9832B 100%);
+  color: #180407;
   font-size: 0.72rem;
-  font-weight: 500;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.2em;
-  transition: opacity 0.2s ease;
+  box-shadow: 0 8px 24px rgba(213, 160, 68, 0.26);
+  transition: filter 0.2s ease;
 }
 
 .cart-drawer__checkout:hover {
-  opacity: 0.9;
+  filter: brightness(1.07);
 }

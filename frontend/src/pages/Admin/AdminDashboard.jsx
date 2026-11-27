@@ -408,32 +408,32 @@ function AdminDashboard() {
   ];
 
   return (
-    <div className="flex min-h-screen bg-[#F5F2EB] text-[#1C1917] font-body">
+    <div className="flex min-h-screen text-[#F3E6D2] font-body">
       {mobileSidebarOpen && (
         <div
-          className="fixed inset-0 bg-[#1C1917]/35 z-20 md:hidden"
+          className="fixed inset-0 bg-[#180407]/80 z-20 md:hidden"
           onClick={() => setMobileSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`w-64 bg-[#F5F2EB] border-r border-[#1C1917]/15 flex flex-col fixed h-screen z-30 transition-transform duration-200 ${
+        className={`w-64 bg-gradient-to-b from-[#570B19] to-[#180407] border-r border-[#D5A044]/20 flex flex-col fixed h-screen z-30 transition-transform duration-200 ${
           mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
-        <div className="p-7 border-b border-[#1C1917]/12 flex items-start justify-between">
+        <div className="p-7 border-b border-[#D5A044]/16 flex items-start justify-between">
           <div>
-            <h2 className="font-headline text-2xl font-normal">Heritage Brews</h2>
-            <p className="text-[10px] tracking-[0.2em] text-[#1C1917]/50 uppercase mt-1">
-              Admin Registry
+            <h2 className="font-headline text-2xl font-normal text-[#D5A044]">Heritage Brews</h2>
+            <p className="text-[10px] tracking-[0.22em] text-[#F3E6D2]/50 uppercase mt-1">
+              Royal Registry
             </p>
           </div>
           <button
             type="button"
             aria-label="Close sidebar"
             onClick={() => setMobileSidebarOpen(false)}
-            className="md:hidden text-[#1C1917]/60 hover:text-[#1C1917] p-1"
+            className="md:hidden text-[#D5A044]/70 hover:text-[#D5A044] p-1"
           >
             <FiX />
           </button>
@@ -443,14 +443,14 @@ function AdminDashboard() {
           <SidebarItem id="orders" label="Orders" icon={<FiPackage />} activeTab={activeTab} setActiveTab={(t) => { setActiveTab(t); setMobileSidebarOpen(false); }} />
           <SidebarItem id="reservations" label="Reservations" icon={<FiCalendar />} activeTab={activeTab} setActiveTab={(t) => { setActiveTab(t); setMobileSidebarOpen(false); }} />
           <SidebarItem id="patrons" label="Patrons" icon={<FiUsers />} activeTab={activeTab} setActiveTab={(t) => { setActiveTab(t); setMobileSidebarOpen(false); }} />
-          <SidebarItem id="vault" label="Catalog" icon={<FiDatabase />} activeTab={activeTab} setActiveTab={(t) => { setActiveTab(t); setMobileSidebarOpen(false); }} />
+          <SidebarItem id="vault" label="Vault Catalog" icon={<FiDatabase />} activeTab={activeTab} setActiveTab={(t) => { setActiveTab(t); setMobileSidebarOpen(false); }} />
         </nav>
 
-        <div className="p-6 border-t border-[#1C1917]/12 space-y-3">
+        <div className="p-6 border-t border-[#D5A044]/16 space-y-3">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="flex items-center gap-3 text-xs uppercase tracking-[0.16em] text-[#1C1917]/70 hover:text-[#1C1917] w-full py-1.5"
+            className="flex items-center gap-3 text-xs uppercase tracking-[0.16em] text-[#F3E6D2]/70 hover:text-[#D5A044] w-full py-1.5"
           >
             <FiArrowLeft />
             <span>Storefront</span>
@@ -458,7 +458,7 @@ function AdminDashboard() {
           <button
             type="button"
             onClick={logout}
-            className="flex items-center gap-3 text-xs uppercase tracking-[0.16em] text-[#1C1917]/55 hover:text-[#1C1917] w-full py-1.5"
+            className="flex items-center gap-3 text-xs uppercase tracking-[0.16em] text-[#F3E6D2]/55 hover:text-[#D5A044] w-full py-1.5"
           >
             <FiLogOut />
             <span>Sign Out</span>
@@ -468,58 +468,56 @@ function AdminDashboard() {
 
       {/* Main */}
       <div className="flex-1 md:ml-64 p-5 sm:p-8 lg:p-10 min-w-0">
-        <header className="flex flex-wrap justify-between items-end gap-6 mb-8 pb-6 border-b border-[#1C1917]/15">
+        <header className="flex flex-wrap justify-between items-end gap-6 mb-8 pb-6 border-b border-[#D5A044]/20">
           <div className="flex items-center gap-3">
             <button
               type="button"
               aria-label="Open menu"
               onClick={() => setMobileSidebarOpen(true)}
-              className="md:hidden p-2 border border-[#1C1917]/20 text-[#1C1917]"
+              className="md:hidden p-2 border border-[#D5A044]/30 text-[#D5A044]"
             >
               <FiMenu />
             </button>
-            <div>
-              <h1 className="font-headline text-4xl font-normal">
-                {activeTab === 'orders'
-                  ? 'Orders'
-                  : activeTab === 'reservations'
-                    ? 'Reservations'
-                    : activeTab === 'patrons'
-                      ? 'Patrons'
-                      : 'Catalog Inventory'}
-              </h1>
-            </div>
+            <h1 className="font-headline text-4xl font-normal text-[#D5A044]">
+              {activeTab === 'orders'
+                ? 'Orders'
+                : activeTab === 'reservations'
+                  ? 'Reservations'
+                  : activeTab === 'patrons'
+                    ? 'Patrons'
+                    : 'Vault Catalog'}
+            </h1>
           </div>
 
           <div className="relative">
-            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[#1C1917]/45" />
+            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[#D5A044]/60" />
             <input
               type="text"
               aria-label="Search registry"
-              placeholder="Search..."
+              placeholder="Search registry..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-transparent border border-[#1C1917]/25 py-2 pl-9 pr-4 text-sm outline-none focus:border-[#1C1917] focus:ring-0 w-60"
+              className="bg-[#180407] border border-[#D5A044]/30 py-2 pl-9 pr-4 text-sm text-[#F3E6D2] placeholder-[#F3E6D2]/35 outline-none focus:border-[#D5A044] focus:ring-0 w-60"
             />
           </div>
         </header>
 
         {/* Stats Row */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border border-[#1C1917]/15 divide-y sm:divide-y-0 sm:divide-x divide-[#1C1917]/12 mb-10">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border border-[#D5A044]/22 bg-[#180407]/85 divide-y sm:divide-y-0 sm:divide-x divide-[#D5A044]/16 mb-10">
           {stats.map((stat, idx) => (
             <div key={idx} className="p-5">
-              <p className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/50 mb-2">
+              <p className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/65 mb-2">
                 {stat.label}
               </p>
-              <p className="font-headline text-3xl tabular-nums">{stat.value}</p>
+              <p className="font-headline text-3xl text-[#F3E6D2] tabular-nums">{stat.value}</p>
             </div>
           ))}
         </div>
 
         {/* Workspace */}
-        <div className="border border-[#1C1917]/15 p-5 sm:p-7">
+        <div className="hb-frame p-5 sm:p-7">
           {error && (
-            <div className="border border-[#1C1917] p-4 mb-6 flex items-center justify-between gap-4 text-xs">
+            <div className="border border-[#D5A044] p-4 mb-6 flex items-center justify-between gap-4 text-xs text-[#D5A044]">
               <span>{error}</span>
               <button type="button" onClick={() => setError('')} className="underline uppercase">
                 Dismiss
@@ -527,7 +525,7 @@ function AdminDashboard() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-5 border-b border-[#1C1917]/12">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-5 border-b border-[#D5A044]/16">
             <div className="flex flex-wrap gap-2">
               {(activeTab === 'orders'
                 ? ['All', 'Pending', 'Completed', 'Cancelled']
@@ -543,8 +541,8 @@ function AdminDashboard() {
                   onClick={() => setCurrentFilter(filter)}
                   className={`px-3.5 py-1.5 text-[11px] uppercase tracking-[0.14em] border transition-colors ${
                     currentFilter === filter
-                      ? 'bg-[#1C1917] text-[#F5F2EB] border-[#1C1917]'
-                      : 'border-[#1C1917]/20 text-[#1C1917]/70 hover:border-[#1C1917]'
+                      ? 'hb-btn-gold border-transparent font-semibold'
+                      : 'border-[#D5A044]/28 text-[#F3E6D2]/75 hover:border-[#D5A044]'
                   }`}
                 >
                   {filter}
@@ -561,7 +559,7 @@ function AdminDashboard() {
                     setSelectedFile(null);
                     setShowAddModal(true);
                   }}
-                  className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] px-4 py-2 border border-[#1C1917]/30 hover:border-[#1C1917]"
+                  className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] px-4 py-2 border border-[#D5A044]/40 text-[#D5A044] hover:border-[#D5A044]"
                 >
                   <FiPlus /> Add Item
                 </button>
@@ -569,7 +567,7 @@ function AdminDashboard() {
                   type="button"
                   onClick={handleBulkUpdate}
                   disabled={savingBulk || Object.keys(pendingChanges).length === 0}
-                  className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] px-4 py-2 bg-[#1C1917] text-[#F5F2EB] disabled:opacity-30"
+                  className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] px-4 py-2 hb-btn-gold font-semibold disabled:opacity-30"
                 >
                   <FiCheckCircle />
                   {savingBulk
@@ -581,32 +579,32 @@ function AdminDashboard() {
           </div>
 
           {loading ? (
-            <div className="py-16 text-center text-xs uppercase tracking-[0.2em] text-[#1C1917]/55">
+            <div className="py-16 text-center text-xs uppercase tracking-[0.2em] text-[#D5A044]/60">
               Loading records...
             </div>
           ) : (
             <div className="overflow-x-auto">
               {activeTab === 'orders' && (
-                <div className="min-w-[680px] divide-y divide-[#1C1917]/10">
+                <div className="min-w-[680px] divide-y divide-[#D5A044]/14">
                   {filteredOrders.length > 0 ? (
                     filteredOrders.map((order) => (
                       <div key={order.order_number}>
                         <div
-                          className="grid grid-cols-[1fr_2fr_1fr_1.5fr_1.5fr_0.5fr] items-center gap-4 py-4 px-2 cursor-pointer hover:bg-[#1C1917]/[0.02]"
+                          className="grid grid-cols-[1fr_2fr_1fr_1.5fr_1.5fr_0.5fr] items-center gap-4 py-4 px-2 cursor-pointer hover:bg-[#D5A044]/[0.04]"
                           onClick={() =>
                             setExpandedRow(expandedRow === order.order_number ? null : order.order_number)
                           }
                         >
-                          <div className="font-mono text-xs">{order.order_number}</div>
-                          <div className="text-sm font-medium">{order.patron_name}</div>
-                          <div className="text-sm tabular-nums">₹{order.total}</div>
+                          <div className="font-mono text-xs text-[#D5A044]">{order.order_number}</div>
+                          <div className="text-sm font-medium text-[#F3E6D2]">{order.patron_name}</div>
+                          <div className="text-sm tabular-nums text-[#D5A044]">₹{order.total}</div>
                           <div>
                             <select
                               aria-label={`Payment status for ${order.order_number}`}
                               value={order.payment_status}
                               onChange={(e) => updateOrderStatus(order.order_number, 'payment_status', e.target.value)}
                               onClick={(e) => e.stopPropagation()}
-                              className="bg-[#F5F2EB] border border-[#1C1917]/25 text-xs py-1 px-2"
+                              className="bg-[#180407] border border-[#D5A044]/30 text-[#F3E6D2] text-xs py-1 px-2"
                             >
                               <option value="pending">Pending</option>
                               <option value="paid">Paid</option>
@@ -620,7 +618,7 @@ function AdminDashboard() {
                               value={order.status}
                               onChange={(e) => updateOrderStatus(order.order_number, 'status', e.target.value)}
                               onClick={(e) => e.stopPropagation()}
-                              className="bg-[#F5F2EB] border border-[#1C1917]/25 text-xs py-1 px-2"
+                              className="bg-[#180407] border border-[#D5A044]/30 text-[#F3E6D2] text-xs py-1 px-2"
                             >
                               <option value="placed">Placed</option>
                               <option value="confirmed">Confirmed</option>
@@ -631,28 +629,28 @@ function AdminDashboard() {
                               <option value="cancelled">Cancelled</option>
                             </select>
                           </div>
-                          <div className="flex justify-center text-[#1C1917]/50">
+                          <div className="flex justify-center text-[#D5A044]/60">
                             <FiChevronDown className={expandedRow === order.order_number ? 'rotate-180' : ''} />
                           </div>
                         </div>
 
                         {expandedRow === order.order_number && (
-                          <div className="bg-[#1C1917]/[0.03] p-5 border-t border-[#1C1917]/10 grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+                          <div className="bg-[#180407]/90 p-5 border-t border-[#D5A044]/14 grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
                             <div className="space-y-2">
-                              <p className="uppercase tracking-[0.16em] text-[#1C1917]/50">Items</p>
+                              <p className="uppercase tracking-[0.16em] text-[#D5A044]/65">Items</p>
                               {(order.items || []).map((item, i) => (
-                                <div key={i} className="flex justify-between py-1 border-b border-[#1C1917]/10">
+                                <div key={i} className="flex justify-between py-1 border-b border-[#D5A044]/12">
                                   <span>{item.quantity}× {item.product_name}</span>
-                                  <span className="tabular-nums">₹{item.product_price}</span>
+                                  <span className="tabular-nums text-[#D5A044]">₹{item.product_price}</span>
                                 </div>
                               ))}
                             </div>
                             <div className="space-y-2">
-                              <p><span className="text-[#1C1917]/50">Contact:</span> {order.phone}</p>
-                              <p><span className="text-[#1C1917]/50">Method:</span> {order.payment_method?.toUpperCase()}</p>
-                              <p><span className="text-[#1C1917]/50">Address:</span> {order.address}, {order.city} {order.pincode}</p>
+                              <p><span className="text-[#D5A044]/65">Contact:</span> {order.phone}</p>
+                              <p><span className="text-[#D5A044]/65">Method:</span> {order.payment_method?.toUpperCase()}</p>
+                              <p><span className="text-[#D5A044]/65">Address:</span> {order.address}, {order.city} {order.pincode}</p>
                               {order.special_instructions && (
-                                <p><span className="text-[#1C1917]/50">Note:</span> {order.special_instructions}</p>
+                                <p><span className="text-[#D5A044]/65">Note:</span> {order.special_instructions}</p>
                               )}
                             </div>
                           </div>
@@ -660,32 +658,32 @@ function AdminDashboard() {
                       </div>
                     ))
                   ) : (
-                    <div className="py-12 text-center text-xs text-[#1C1917]/50">No matching orders found.</div>
+                    <div className="py-12 text-center text-xs text-[#F3E6D2]/50">No matching orders found.</div>
                   )}
                 </div>
               )}
 
               {activeTab === 'reservations' && (
-                <div className="min-w-[680px] divide-y divide-[#1C1917]/10">
+                <div className="min-w-[680px] divide-y divide-[#D5A044]/14">
                   {filteredReservations.length > 0 ? (
                     filteredReservations.map((res) => (
                       <div key={res.confirmation_code} className="grid grid-cols-[1fr_2fr_2fr_1.5fr_1.5fr] items-center gap-4 py-4 px-2">
-                        <div className="font-mono text-xs">{res.confirmation_code}</div>
+                        <div className="font-mono text-xs text-[#D5A044]">{res.confirmation_code}</div>
                         <div>
-                          <p className="text-sm font-medium">{res.patron_name}</p>
-                          <p className="text-xs text-[#1C1917]/50">{res.phone}</p>
+                          <p className="text-sm font-medium text-[#F3E6D2]">{res.patron_name}</p>
+                          <p className="text-xs text-[#F3E6D2]/50">{res.phone}</p>
                         </div>
-                        <div className="text-xs text-[#1C1917]/75">
+                        <div className="text-xs text-[#F3E6D2]/75">
                           <p>{res.date}</p>
                           <p>{res.time_or_duration}</p>
                         </div>
-                        <div className="text-xs uppercase tracking-wider">{res.scope}</div>
+                        <div className="text-xs uppercase tracking-wider text-[#D5A044]/80">{res.scope}</div>
                         <div className="flex justify-end">
                           <select
                             aria-label={`Reservation status for ${res.confirmation_code}`}
                             value={res.status}
                             onChange={(e) => updateReservationStatus(res.confirmation_code, e.target.value)}
-                            className="bg-[#F5F2EB] border border-[#1C1917]/25 text-xs py-1 px-2"
+                            className="bg-[#180407] border border-[#D5A044]/30 text-[#F3E6D2] text-xs py-1 px-2"
                           >
                             <option value="pending">Pending</option>
                             <option value="confirmed">Confirmed</option>
@@ -696,65 +694,65 @@ function AdminDashboard() {
                       </div>
                     ))
                   ) : (
-                    <div className="py-12 text-center text-xs text-[#1C1917]/50">No reservations found.</div>
+                    <div className="py-12 text-center text-xs text-[#F3E6D2]/50">No reservations found.</div>
                   )}
                 </div>
               )}
 
               {activeTab === 'patrons' && (
-                <div className="min-w-[680px] divide-y divide-[#1C1917]/10">
+                <div className="min-w-[680px] divide-y divide-[#D5A044]/14">
                   {filteredUsers.length > 0 ? (
                     filteredUsers.map((u) => (
                       <div key={u.id}>
                         <div
-                          className="grid grid-cols-[2fr_1.5fr_1fr_1fr_0.5fr] items-center gap-4 py-4 px-2 cursor-pointer hover:bg-[#1C1917]/[0.02]"
+                          className="grid grid-cols-[2fr_1.5fr_1fr_1fr_0.5fr] items-center gap-4 py-4 px-2 cursor-pointer hover:bg-[#D5A044]/[0.04]"
                           onClick={() => toggleUserOrders(u.id)}
                         >
                           <div className="min-w-0">
-                            <p className="text-sm font-medium truncate">
+                            <p className="text-sm font-medium truncate text-[#F3E6D2]">
                               {u.first_name} {u.last_name} ({u.username})
                             </p>
-                            <p className="text-xs text-[#1C1917]/50 truncate">{u.email}</p>
+                            <p className="text-xs text-[#F3E6D2]/50 truncate">{u.email}</p>
                           </div>
-                          <div className="text-xs text-[#1C1917]/65">Joined {u.date_joined}</div>
-                          <div className="text-xs tabular-nums">{u.order_count} orders</div>
-                          <div className="text-sm tabular-nums text-right">₹{u.total_spent}</div>
-                          <div className="flex justify-center text-[#1C1917]/50">
+                          <div className="text-xs text-[#F3E6D2]/65">Joined {u.date_joined}</div>
+                          <div className="text-xs tabular-nums text-[#D5A044]">{u.order_count} orders</div>
+                          <div className="text-sm tabular-nums text-right text-[#D5A044]">₹{u.total_spent}</div>
+                          <div className="flex justify-center text-[#D5A044]/60">
                             <FiChevronDown className={expandedUser === u.id ? 'rotate-180' : ''} />
                           </div>
                         </div>
 
                         {expandedUser === u.id && (
-                          <div className="bg-[#1C1917]/[0.03] p-5 border-t border-[#1C1917]/10 text-xs space-y-2">
+                          <div className="bg-[#180407]/90 p-5 border-t border-[#D5A044]/14 text-xs space-y-2">
                             {userOrdersError[u.id] ? (
                               <p className="underline">{userOrdersError[u.id]}</p>
                             ) : userOrders[u.id] ? (
                               userOrders[u.id].length > 0 ? (
                                 userOrders[u.id].map((o) => (
-                                  <div key={o.order_number} className="flex justify-between py-1.5 border-b border-[#1C1917]/10">
+                                  <div key={o.order_number} className="flex justify-between py-1.5 border-b border-[#D5A044]/12">
                                     <span>{o.order_number} · {o.status}</span>
-                                    <span className="tabular-nums">₹{o.total}</span>
+                                    <span className="tabular-nums text-[#D5A044]">₹{o.total}</span>
                                   </div>
                                 ))
                               ) : (
-                                <p className="text-[#1C1917]/55">No orders placed.</p>
+                                <p className="text-[#F3E6D2]/55">No orders placed.</p>
                               )
                             ) : (
-                              <p className="text-[#1C1917]/55">Loading orders...</p>
+                              <p className="text-[#F3E6D2]/55">Loading orders...</p>
                             )}
                           </div>
                         )}
                       </div>
                     ))
                   ) : (
-                    <div className="py-12 text-center text-xs text-[#1C1917]/50">No patrons found.</div>
+                    <div className="py-12 text-center text-xs text-[#F3E6D2]/50">No patrons found.</div>
                   )}
                 </div>
               )}
 
               {activeTab === 'vault' && (
                 <div className="min-w-[740px]">
-                  <div className="grid grid-cols-12 gap-4 px-2 py-3 border-b border-[#1C1917]/15 text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/50">
+                  <div className="grid grid-cols-12 gap-4 px-2 py-3 border-b border-[#D5A044]/20 text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/65">
                     <div className="col-span-1">No.</div>
                     <div className="col-span-4">Item</div>
                     <div className="col-span-2">Category</div>
@@ -762,28 +760,28 @@ function AdminDashboard() {
                     <div className="col-span-2 text-right">Price</div>
                     <div className="col-span-2 text-right">Status</div>
                   </div>
-                  <div className="divide-y divide-[#1C1917]/10">
+                  <div className="divide-y divide-[#D5A044]/14">
                     {filteredItems.length > 0 ? (
                       filteredItems.map((item, idx) => (
                         <div key={`${item.type}-${item.id}`} className="grid grid-cols-12 gap-4 px-2 py-3.5 items-center">
-                          <div className="col-span-1 text-xs tabular-nums text-[#1C1917]/50">{idx + 1}</div>
+                          <div className="col-span-1 text-xs tabular-nums text-[#D5A044]/60">{idx + 1}</div>
                           <div className="col-span-4 flex items-center gap-3 min-w-0">
                             <img
                               src={resolveImageSrc(item.display_image || item.image || item.image_url)}
                               alt={item.name}
                               loading="lazy"
                               decoding="async"
-                              className="w-9 h-9 object-cover border border-[#1C1917]/15 flex-shrink-0"
+                              className="w-9 h-9 object-cover border border-[#D5A044]/25 flex-shrink-0"
                               onError={(e) => {
                                 e.currentTarget.src = '/images/loose_tea_leaves.webp';
                               }}
                             />
                             <div className="min-w-0">
-                              <p className="text-sm font-medium truncate">{item.name}</p>
-                              <p className="text-xs text-[#1C1917]/50 truncate">{item.description || item.tagline}</p>
+                              <p className="text-sm font-medium truncate text-[#F3E6D2]">{item.name}</p>
+                              <p className="text-xs text-[#F3E6D2]/50 truncate">{item.description || item.tagline}</p>
                             </div>
                           </div>
-                          <div className="col-span-2 text-xs text-[#1C1917]/70">{item.category_name}</div>
+                          <div className="col-span-2 text-xs text-[#F3E6D2]/70">{item.category_name}</div>
                           <div className="col-span-1 text-center">
                             <input
                               type="number"
@@ -791,11 +789,11 @@ function AdminDashboard() {
                               aria-label={`Stock for ${item.name}`}
                               value={pendingChanges[`${item.type}-${item.id}`]?.stock_quantity ?? item.stock_quantity ?? 10}
                               onChange={(e) => handleFieldChange(item.type, item.id, 'stock_quantity', e.target.value)}
-                              className="bg-transparent w-14 border-b border-[#1C1917]/25 focus:border-[#1C1917] text-center text-sm tabular-nums focus:ring-0"
+                              className="bg-transparent w-14 border-b border-[#D5A044]/30 focus:border-[#D5A044] text-center text-sm text-[#F3E6D2] tabular-nums focus:ring-0"
                             />
                           </div>
                           <div className="col-span-2 flex justify-end items-center gap-1">
-                            <span className="text-xs text-[#1C1917]/50">₹</span>
+                            <span className="text-xs text-[#D5A044]/60">₹</span>
                             <input
                               type="number"
                               min="0"
@@ -803,12 +801,12 @@ function AdminDashboard() {
                               aria-label={`Price for ${item.name}`}
                               value={pendingChanges[`${item.type}-${item.id}`]?.price ?? item.price}
                               onChange={(e) => handleFieldChange(item.type, item.id, 'price', e.target.value)}
-                              className="bg-transparent w-20 border-b border-[#1C1917]/25 focus:border-[#1C1917] text-right text-sm tabular-nums focus:ring-0"
+                              className="bg-transparent w-20 border-b border-[#D5A044]/30 focus:border-[#D5A044] text-right text-sm text-[#D5A044] tabular-nums focus:ring-0"
                             />
                           </div>
                           <div className="col-span-2 flex justify-end items-center gap-2">
                             {saveStatus.id === `${item.type}-${item.id}` && saveStatus.message && (
-                              <span className="text-[10px] uppercase text-[#1C1917]/60">{saveStatus.message}</span>
+                              <span className="text-[10px] uppercase text-[#D5A044]/75">{saveStatus.message}</span>
                             )}
                             <button
                               type="button"
@@ -822,8 +820,8 @@ function AdminDashboard() {
                               }
                               className={`px-3 py-1 text-[10px] uppercase tracking-[0.14em] border ${
                                 item.is_available ?? item.is_active
-                                  ? 'bg-[#1C1917] text-[#F5F2EB] border-[#1C1917]'
-                                  : 'border-[#1C1917]/25 text-[#1C1917]/50'
+                                  ? 'hb-btn-gold border-transparent font-semibold'
+                                  : 'border-[#D5A044]/28 text-[#F3E6D2]/50'
                               }`}
                             >
                               {item.is_available ?? item.is_active ? 'Live' : 'Hidden'}
@@ -832,7 +830,7 @@ function AdminDashboard() {
                         </div>
                       ))
                     ) : (
-                      <div className="py-12 text-center text-xs text-[#1C1917]/50">No matching items found.</div>
+                      <div className="py-12 text-center text-xs text-[#F3E6D2]/50">No matching items found.</div>
                     )}
                   </div>
                 </div>
@@ -842,20 +840,20 @@ function AdminDashboard() {
         </div>
 
         {saveStatus.message && saveStatus.id === 'bulk' && (
-          <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] px-6 py-2.5 bg-[#1C1917] text-[#F5F2EB] text-xs uppercase tracking-[0.16em]">
+          <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] px-6 py-2.5 hb-btn-gold text-xs uppercase tracking-[0.16em] font-semibold">
             {saveStatus.message}
           </div>
         )}
 
         {/* Add Item Modal */}
         {showAddModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C1917]/40">
-            <div className="w-full max-w-2xl bg-[#F5F2EB] border border-[#1C1917]/25 overflow-hidden">
-              <div className="p-6 sm:p-8 border-b border-[#1C1917]/15">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#180407]/85">
+            <div className="w-full max-w-2xl hb-frame overflow-hidden">
+              <div className="p-6 sm:p-8 border-b border-[#D5A044]/18">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="font-headline text-3xl font-normal">Add Catalog Item</h2>
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#1C1917]/50 mt-1">
+                    <h2 className="font-headline text-3xl font-normal text-[#D5A044]">Add Catalog Item</h2>
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#F3E6D2]/55 mt-1">
                       Create product, curation, or gift hamper
                     </p>
                   </div>
@@ -867,7 +865,7 @@ function AdminDashboard() {
                       setSelectedFile(null);
                       setModalError('');
                     }}
-                    className="p-2 text-[#1C1917]/60 hover:text-[#1C1917]"
+                    className="p-2 text-[#D5A044]/70 hover:text-[#D5A044]"
                   >
                     ✕
                   </button>
@@ -884,8 +882,8 @@ function AdminDashboard() {
                       }}
                       className={`px-4 py-1.5 text-[10px] uppercase tracking-[0.16em] border ${
                         addType === type
-                          ? 'bg-[#1C1917] text-[#F5F2EB] border-[#1C1917]'
-                          : 'border-[#1C1917]/25 text-[#1C1917]/65'
+                          ? 'hb-btn-gold border-transparent font-semibold'
+                          : 'border-[#D5A044]/30 text-[#F3E6D2]/70'
                       }`}
                     >
                       {type}
@@ -895,25 +893,25 @@ function AdminDashboard() {
               </div>
 
               {modalError && (
-                <div className="mx-6 sm:mx-8 mt-4 border border-[#1C1917] p-3 text-xs">{modalError}</div>
+                <div className="mx-6 sm:mx-8 mt-4 border border-[#D5A044] p-3 text-xs text-[#D5A044]">{modalError}</div>
               )}
 
               <form onSubmit={handleAddItem} className="p-6 sm:p-8 space-y-5 max-h-[65vh] overflow-y-auto">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/60 block mb-1">
+                    <label className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/75 block mb-1">
                       Item Name
                     </label>
                     <input
                       required
                       value={newItem.name}
                       onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
-                      className="w-full bg-transparent border border-[#1C1917]/25 px-3 py-2 text-sm outline-none focus:border-[#1C1917] focus:ring-0"
+                      className="w-full bg-[#180407] border border-[#D5A044]/30 px-3 py-2 text-sm text-[#F3E6D2] outline-none focus:border-[#D5A044] focus:ring-0"
                       placeholder="e.g. Imperial Darjeeling"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/60 block mb-1">
+                    <label className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/75 block mb-1">
                       Price (₹)
                     </label>
                     <input
@@ -923,7 +921,7 @@ function AdminDashboard() {
                       type="number"
                       value={newItem.price}
                       onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
-                      className="w-full bg-transparent border border-[#1C1917]/25 px-3 py-2 text-sm outline-none focus:border-[#1C1917] focus:ring-0"
+                      className="w-full bg-[#180407] border border-[#D5A044]/30 px-3 py-2 text-sm text-[#F3E6D2] outline-none focus:border-[#D5A044] focus:ring-0"
                       placeholder="1200"
                     />
                   </div>
@@ -931,7 +929,7 @@ function AdminDashboard() {
 
                 {addType !== 'curation' && (
                   <div>
-                    <label className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/60 block mb-1">
+                    <label className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/75 block mb-1">
                       Description
                     </label>
                     <textarea
@@ -939,7 +937,7 @@ function AdminDashboard() {
                       value={newItem.description}
                       onChange={(e) => setNewItem({ ...newItem, description: e.target.value })}
                       rows={2}
-                      className="w-full bg-transparent border border-[#1C1917]/25 px-3 py-2 text-sm outline-none focus:border-[#1C1917] focus:ring-0"
+                      className="w-full bg-[#180407] border border-[#D5A044]/30 px-3 py-2 text-sm text-[#F3E6D2] outline-none focus:border-[#D5A044] focus:ring-0"
                       placeholder="Flavor notes and origin details..."
                     />
                   </div>
@@ -947,7 +945,7 @@ function AdminDashboard() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/60 block mb-1">
+                    <label className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/75 block mb-1">
                       Image Source
                     </label>
                     <div className="flex gap-2 min-w-0">
@@ -955,10 +953,10 @@ function AdminDashboard() {
                         type="text"
                         value={newItem.image_url}
                         onChange={(e) => setNewItem({ ...newItem, image_url: e.target.value })}
-                        className="flex-1 min-w-0 bg-transparent border border-[#1C1917]/25 px-3 py-2 text-sm outline-none focus:border-[#1C1917] focus:ring-0"
+                        className="flex-1 min-w-0 bg-[#180407] border border-[#D5A044]/30 px-3 py-2 text-sm text-[#F3E6D2] outline-none focus:border-[#D5A044] focus:ring-0"
                         placeholder="Image URL (Optional)"
                       />
-                      <label className="cursor-pointer border border-[#1C1917]/30 px-3 py-2 flex items-center justify-center hover:border-[#1C1917]">
+                      <label className="cursor-pointer border border-[#D5A044]/35 text-[#D5A044] px-3 py-2 flex items-center justify-center hover:border-[#D5A044]">
                         <FiPlus />
                         <input
                           type="file"
@@ -968,10 +966,10 @@ function AdminDashboard() {
                         />
                       </label>
                     </div>
-                    {selectedFile && <p className="text-[10px] mt-1">Attached: {selectedFile.name}</p>}
+                    {selectedFile && <p className="text-[10px] text-[#D5A044] mt-1">Attached: {selectedFile.name}</p>}
                   </div>
                   <div>
-                    <label className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/60 block mb-1">
+                    <label className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/75 block mb-1">
                       Initial Stock
                     </label>
                     <input
@@ -980,7 +978,7 @@ function AdminDashboard() {
                       type="number"
                       value={newItem.stock_quantity}
                       onChange={(e) => setNewItem({ ...newItem, stock_quantity: e.target.value })}
-                      className="w-full bg-transparent border border-[#1C1917]/25 px-3 py-2 text-sm outline-none focus:border-[#1C1917] focus:ring-0"
+                      className="w-full bg-[#180407] border border-[#D5A044]/30 px-3 py-2 text-sm text-[#F3E6D2] outline-none focus:border-[#D5A044] focus:ring-0"
                     />
                   </div>
                 </div>
@@ -988,14 +986,14 @@ function AdminDashboard() {
                 {addType === 'product' && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/60 block mb-1">
+                      <label className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/75 block mb-1">
                         Category
                       </label>
                       <select
                         required
                         value={newItem.category}
                         onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
-                        className="w-full bg-[#F5F2EB] border border-[#1C1917]/25 px-3 py-2 text-sm outline-none"
+                        className="w-full bg-[#180407] border border-[#D5A044]/30 px-3 py-2 text-sm text-[#F3E6D2] outline-none"
                       >
                         {categories.map((cat) => (
                           <option key={cat.id} value={cat.id}>
@@ -1005,13 +1003,13 @@ function AdminDashboard() {
                       </select>
                     </div>
                     <div>
-                      <label className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/60 block mb-1">
+                      <label className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/75 block mb-1">
                         Origin Estate
                       </label>
                       <input
                         value={newItem.origin}
                         onChange={(e) => setNewItem({ ...newItem, origin: e.target.value })}
-                        className="w-full bg-transparent border border-[#1C1917]/25 px-3 py-2 text-sm outline-none"
+                        className="w-full bg-[#180407] border border-[#D5A044]/30 px-3 py-2 text-sm text-[#F3E6D2] outline-none"
                         placeholder="e.g. Assam, Darjeeling"
                       />
                     </div>
@@ -1021,35 +1019,35 @@ function AdminDashboard() {
                 {addType === 'curation' && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/60 block mb-1">
+                      <label className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/75 block mb-1">
                         Tagline
                       </label>
                       <input
                         value={newItem.tagline}
                         onChange={(e) => setNewItem({ ...newItem, tagline: e.target.value })}
-                        className="w-full bg-transparent border border-[#1C1917]/25 px-3 py-2 text-sm outline-none"
+                        className="w-full bg-[#180407] border border-[#D5A044]/30 px-3 py-2 text-sm text-[#F3E6D2] outline-none"
                         placeholder="Short tagline..."
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/60 block mb-1">
+                      <label className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/75 block mb-1">
                         Badge Text
                       </label>
                       <input
                         value={newItem.badge_text}
                         onChange={(e) => setNewItem({ ...newItem, badge_text: e.target.value })}
-                        className="w-full bg-transparent border border-[#1C1917]/25 px-3 py-2 text-sm outline-none"
+                        className="w-full bg-[#180407] border border-[#D5A044]/30 px-3 py-2 text-sm text-[#F3E6D2] outline-none"
                         placeholder="e.g. Flagship"
                       />
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/60 block mb-1">
+                      <label className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/75 block mb-1">
                         Features (Comma Separated)
                       </label>
                       <input
                         value={newItem.features}
                         onChange={(e) => setNewItem({ ...newItem, features: e.target.value })}
-                        className="w-full bg-transparent border border-[#1C1917]/25 px-3 py-2 text-sm outline-none"
+                        className="w-full bg-[#180407] border border-[#D5A044]/30 px-3 py-2 text-sm text-[#F3E6D2] outline-none"
                         placeholder="Rare Teas, Brass Spoon..."
                       />
                     </div>
@@ -1060,13 +1058,13 @@ function AdminDashboard() {
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/60 block mb-1">
+                        <label className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/75 block mb-1">
                           Occasion
                         </label>
                         <select
                           value={newItem.occasion}
                           onChange={(e) => setNewItem({ ...newItem, occasion: e.target.value })}
-                          className="w-full bg-[#F5F2EB] border border-[#1C1917]/25 px-3 py-2 text-sm outline-none"
+                          className="w-full bg-[#180407] border border-[#D5A044]/30 px-3 py-2 text-sm text-[#F3E6D2] outline-none"
                         >
                           {OCCASION_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -1076,25 +1074,25 @@ function AdminDashboard() {
                         </select>
                       </div>
                       <div>
-                        <label className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/60 block mb-1">
+                        <label className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/75 block mb-1">
                           Badge Text
                         </label>
                         <input
                           value={newItem.badge_text}
                           onChange={(e) => setNewItem({ ...newItem, badge_text: e.target.value })}
-                          className="w-full bg-transparent border border-[#1C1917]/25 px-3 py-2 text-sm outline-none"
+                          className="w-full bg-[#180407] border border-[#D5A044]/30 px-3 py-2 text-sm text-[#F3E6D2] outline-none"
                           placeholder="e.g. Limited Edition"
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/60 block mb-1">
+                      <label className="text-[10px] uppercase tracking-[0.18em] text-[#D5A044]/75 block mb-1">
                         Contents (Comma Separated)
                       </label>
                       <input
                         value={newItem.contents}
                         onChange={(e) => setNewItem({ ...newItem, contents: e.target.value })}
-                        className="w-full bg-transparent border border-[#1C1917]/25 px-3 py-2 text-sm outline-none"
+                        className="w-full bg-[#180407] border border-[#D5A044]/30 px-3 py-2 text-sm text-[#F3E6D2] outline-none"
                         placeholder="Zaffrani Chai 200g, Brass Cup Set"
                       />
                     </div>
@@ -1104,7 +1102,7 @@ function AdminDashboard() {
                 <button
                   type="submit"
                   disabled={creatingItem}
-                  className="w-full bg-[#1C1917] text-[#F5F2EB] py-3.5 uppercase tracking-[0.18em] text-[11px] font-medium hover:opacity-85 disabled:opacity-40"
+                  className="w-full hb-btn-gold py-3.5 uppercase tracking-[0.18em] text-[11px] font-semibold disabled:opacity-40"
                 >
                   {creatingItem ? 'Saving...' : 'Add Item to Catalog'}
                 </button>
@@ -1123,8 +1121,8 @@ const SidebarItem = ({ id, label, icon, activeTab, setActiveTab }) => (
     onClick={() => setActiveTab(id)}
     className={`flex items-center gap-3 w-full px-7 py-3.5 text-xs uppercase tracking-[0.16em] transition-colors ${
       activeTab === id
-        ? 'text-[#1C1917] font-medium border-l-2 border-[#1C1917] bg-[#1C1917]/[0.04]'
-        : 'text-[#1C1917]/55 hover:text-[#1C1917]'
+        ? 'text-[#D5A044] font-medium border-l-2 border-[#D5A044] bg-[#D5A044]/[0.08]'
+        : 'text-[#F3E6D2]/60 hover:text-[#D5A044]'
     }`}
   >
     <span className="text-base">{icon}</span>

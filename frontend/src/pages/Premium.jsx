@@ -91,28 +91,28 @@ export default function Premium() {
   };
 
   return (
-    <div className="bg-[#F5F2EB] min-h-screen text-[#1C1917] font-body pt-32 pb-28">
+    <div className="min-h-screen text-[#F3E6D2] font-body pt-32 pb-28">
       <div className="max-w-screen-xl mx-auto px-6 sm:px-10">
         {/* Header */}
-        <header className="pb-14 border-b border-[#1C1917]/15">
-          <p className="text-[11px] uppercase tracking-[0.24em] text-[#1C1917]/50 mb-4">
+        <header className="pb-14 border-b border-[#D5A044]/20">
+          <p className="text-[11px] uppercase tracking-[0.26em] text-[#D5A044]/75 mb-4">
             Annual Patronage
           </p>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <h1 className="font-headline text-5xl sm:text-7xl font-normal tracking-tight leading-none">
-              Membership Tiers
+              The Grandmaster <span className="italic text-[#D5A044]">Portal</span>
             </h1>
-            <p className="text-sm text-[#1C1917]/65 max-w-md leading-relaxed">
-              Unlock private single-estate vault allocations, standing discounts across all teas, and private tasting reservations.
+            <p className="text-sm text-[#F3E6D2]/70 max-w-md leading-relaxed">
+              Unlock private single-estate vault allocations, standing privileges across all offerings, and private tasting reservations.
             </p>
           </div>
         </header>
 
         {/* Tiers */}
-        <section className="py-16 border-b border-[#1C1917]/15">
+        <section className="py-16 border-b border-[#D5A044]/20">
           {loading ? (
-            <div className="py-20 text-center text-xs uppercase tracking-[0.22em] text-[#1C1917]/55">
-              Loading memberships...
+            <div className="py-20 text-center text-xs uppercase tracking-[0.22em] text-[#D5A044]/70">
+              Loading lineages...
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -124,45 +124,43 @@ export default function Premium() {
                 return (
                   <div
                     key={tier.slug}
-                    className={`p-8 sm:p-10 flex flex-col justify-between border ${
+                    className={`p-8 sm:p-10 flex flex-col justify-between transition-colors ${
                       highlighted
-                        ? 'bg-[#1C1917] text-[#F5F2EB] border-[#1C1917]'
-                        : 'bg-[#F5F2EB] text-[#1C1917] border-[#1C1917]/20'
+                        ? 'hb-frame border-[#D5A044]/55'
+                        : 'hb-frame'
                     }`}
                   >
                     <div>
-                      <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] mb-6">
-                        <span className={highlighted ? 'text-[#F5F2EB]/60' : 'text-[#1C1917]/50'}>
-                          Level 0{tier.heritage_level}
-                        </span>
+                      <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] mb-6 text-[#D5A044]/75">
+                        <span>Level 0{tier.heritage_level}</span>
                         {isActive ? (
-                          <span>Active Plan</span>
+                          <span className="font-semibold text-[#D5A044]">Active Plan</span>
                         ) : tier.heritage_level === 2 ? (
-                          <span>Recommended</span>
+                          <span className="font-semibold text-[#D5A044]">Recommended</span>
                         ) : null}
                       </div>
 
-                      <h2 className="font-headline text-3xl font-normal mb-4">{tier.title}</h2>
+                      <h2 className="font-headline text-3xl font-normal mb-4 text-[#F3E6D2]">{tier.title}</h2>
 
                       <div className="flex items-baseline gap-2 mb-4">
-                        <span className="font-headline text-4xl tabular-nums">
+                        <span className="font-headline text-4xl text-[#D5A044] tabular-nums">
                           ₹{Number(parseFloat(String(tier.price).replace(/,/g, ''))).toLocaleString('en-IN')}
                         </span>
-                        <span className={`text-[10px] uppercase tracking-[0.18em] ${highlighted ? 'text-[#F5F2EB]/60' : 'text-[#1C1917]/50'}`}>
+                        <span className="text-[10px] uppercase tracking-[0.18em] text-[#F3E6D2]/55">
                           / {tier.billing_cycle}
                         </span>
                       </div>
 
                       {discountPct > 0 && (
-                        <p className={`text-xs uppercase tracking-[0.16em] mb-8 ${highlighted ? 'text-[#F5F2EB]/80' : 'text-[#1C1917]/70'}`}>
+                        <p className="text-xs uppercase tracking-[0.16em] mb-8 text-[#D5A044]">
                           {discountPct}% Standing Privilege
                         </p>
                       )}
 
-                      <ul className={`space-y-3 pt-6 border-t text-sm ${highlighted ? 'border-[#F5F2EB]/15 text-[#F5F2EB]/85' : 'border-[#1C1917]/12 text-[#1C1917]/75'}`}>
+                      <ul className="space-y-3 pt-6 border-t border-[#D5A044]/16 text-sm text-[#F3E6D2]/80">
                         {tier.features?.map((feature, idx) => (
                           <li key={idx} className="flex items-start gap-2.5">
-                            <span className={highlighted ? 'text-[#F5F2EB]/45' : 'text-[#1C1917]/40'}>—</span>
+                            <span className="text-[#D5A044]/60">—</span>
                             <span>{feature}</span>
                           </li>
                         ))}
@@ -173,15 +171,15 @@ export default function Premium() {
                       type="button"
                       onClick={() => !isActive && handlePurchase(tier)}
                       disabled={isActive}
-                      className={`w-full mt-10 py-3.5 text-[11px] uppercase tracking-[0.18em] font-medium transition-opacity ${
+                      className={`w-full mt-10 py-3.5 text-[11px] uppercase tracking-[0.18em] font-semibold transition-all ${
                         isActive
-                          ? 'opacity-50 border border-current cursor-default'
+                          ? 'opacity-60 border border-[#D5A044]/45 text-[#D5A044] cursor-default'
                           : highlighted
-                            ? 'bg-[#F5F2EB] text-[#1C1917] hover:opacity-90'
-                            : 'bg-[#1C1917] text-[#F5F2EB] hover:opacity-85'
+                            ? 'hb-btn-gold'
+                            : 'border border-[#D5A044]/45 text-[#D5A044] hover:bg-[#D5A044] hover:text-[#180407]'
                       }`}
                     >
-                      {isActive ? 'Current Membership' : 'Select Membership'}
+                      {isActive ? 'Current Membership' : 'Acquire Lineage'}
                     </button>
                   </div>
                 );
@@ -193,18 +191,18 @@ export default function Premium() {
         {/* Corporate Gifting */}
         <section className="pt-16 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.22em] text-[#1C1917]/50 mb-2">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[#D5A044]/70 mb-2">
               Institutional &amp; Corporate
             </p>
-            <h3 className="font-headline text-3xl font-normal">Corporate &amp; Bespoke Patronage</h3>
-            <p className="text-sm text-[#1C1917]/65 mt-1 max-w-xl">
+            <h3 className="font-headline text-3xl font-normal italic text-[#D5A044]">Corporate &amp; Legacy Gifting</h3>
+            <p className="text-sm text-[#F3E6D2]/70 mt-1 max-w-xl">
               Tailored tea allocations and seasonal gifting programs for studios, hotels, and private offices.
             </p>
           </div>
           <button
             type="button"
             onClick={() => navigate('/sanctuary')}
-            className="self-start md:self-auto px-8 py-3.5 border border-[#1C1917] text-[#1C1917] hover:bg-[#1C1917] hover:text-[#F5F2EB] transition-colors text-[11px] uppercase tracking-[0.18em]"
+            className="self-start md:self-auto px-8 py-3.5 border border-[#D5A044]/50 text-[#D5A044] hover:bg-[#D5A044] hover:text-[#180407] transition-colors text-[11px] uppercase tracking-[0.18em]"
           >
             Consult the Archivist
           </button>

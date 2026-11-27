@@ -40,8 +40,8 @@ export default function CartDrawer() {
 
         {items.length === 0 ? (
           <div className="cart-drawer__empty">
-            <p className="font-headline text-2xl text-[#1C1917] mb-2">Your bag is empty</p>
-            <p className="text-xs uppercase tracking-[0.16em] text-[#1C1917]/45">
+            <p className="font-headline text-2xl text-[#D5A044] mb-2">Your ledger is empty</p>
+            <p className="text-xs uppercase tracking-[0.16em] text-[#F3E6D2]/55">
               Select a brew, curation, or roast to begin.
             </p>
           </div>
@@ -105,18 +105,18 @@ export default function CartDrawer() {
             </div>
 
             <div className="cart-drawer__footer">
-              <div className="flex justify-between text-xs uppercase tracking-[0.14em] text-[#1C1917]/55 mb-2">
+              <div className="flex justify-between text-xs uppercase tracking-[0.14em] text-[#F3E6D2]/65 mb-2">
                 <span>Subtotal</span>
                 <span className="tabular-nums">₹{rawTotal.toLocaleString('en-IN')}</span>
               </div>
               {savings > 0 && (
-                <div className="flex justify-between text-xs uppercase tracking-[0.14em] text-[#1C1917] mb-3">
+                <div className="flex justify-between text-xs uppercase tracking-[0.14em] text-[#D5A044] mb-3">
                   <span>Lineage Privilege ({Math.round(discountRate * 100)}%)</span>
                   <span className="tabular-nums">−₹{savings.toLocaleString('en-IN')}</span>
                 </div>
               )}
               <div className="cart-drawer__total">
-                <span>Total</span>
+                <span>Total Investment</span>
                 <span className="cart-drawer__total-price tabular-nums">₹{totalPrice.toLocaleString('en-IN')}</span>
               </div>
               <p className="cart-drawer__delivery-note">

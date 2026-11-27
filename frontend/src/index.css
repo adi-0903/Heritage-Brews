@@ -3,35 +3,41 @@
 @tailwind utilities;
 
 :root {
-  --canvas: #F5F2EB;
-  --ink: #1C1917;
-  --ink-muted: rgba(28, 25, 23, 0.62);
-  --ink-subtle: rgba(28, 25, 23, 0.38);
-  --hairline: rgba(28, 25, 23, 0.12);
+  --velvet: #180407;
+  --garnet: #570B19;
+  --ruby: #9D1834;
+  --gold: #D5A044;
+  --champagne: #F3E6D2;
+  --hairline: rgba(213, 160, 68, 0.24);
 }
 
 html {
   font-size: 16px;
-  background-color: var(--canvas);
-  color: var(--ink);
+  background-color: var(--velvet);
+  color: var(--champagne);
   scroll-behavior: smooth;
 }
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  color: var(--ink);
-  background-color: var(--canvas);
+  color: var(--champagne);
+  background-color: var(--velvet);
+  background-image:
+    radial-gradient(ellipse 65% 42% at 12% 0%, rgba(157, 24, 52, 0.34), rgba(87, 11, 25, 0.42) 38%, transparent 72%),
+    radial-gradient(ellipse 58% 48% at 88% 22%, rgba(87, 11, 25, 0.55), transparent 68%),
+    radial-gradient(ellipse 50% 42% at 82% 85%, rgba(157, 24, 52, 0.22), transparent 65%),
+    radial-gradient(circle at 20% 75%, rgba(213, 160, 68, 0.05), transparent 55%);
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
 ::selection {
-  background-color: var(--ink);
-  color: var(--canvas);
+  background-color: var(--gold);
+  color: var(--velvet);
 }
 
-/* Unified 2-font editorial system across the entire application */
 .font-headline,
 .font-serif,
 .font-royal,
@@ -52,9 +58,75 @@ body {
   color: inherit;
 }
 
-/* Intentional monochrome hairlines instead of ornamental patterns */
-.hb-hairline {
-  border-color: rgba(28, 25, 23, 0.12);
+/* Velvet-to-Garnet translucent luxury glass panel */
+.hb-frame {
+  background: linear-gradient(135deg, rgba(87, 11, 25, 0.36) 0%, rgba(24, 4, 7, 0.92) 62%, rgba(87, 11, 25, 0.24) 100%);
+  border: 1px solid rgba(213, 160, 68, 0.24);
+  border-radius: 1.125rem;
+  box-shadow:
+    inset 0 1px 0 rgba(243, 230, 210, 0.07),
+    0 24px 60px rgba(8, 1, 3, 0.62);
+  backdrop-filter: blur(12px);
+}
+
+/* Luminous blended Garnet & Ruby ambient band */
+.hb-royal-band {
+  background:
+    radial-gradient(ellipse 75% 80% at 85% 50%, rgba(157, 24, 52, 0.22), transparent 70%),
+    linear-gradient(180deg, rgba(87, 11, 25, 0.32) 0%, rgba(24, 4, 7, 0.96) 100%);
+  border-top: 1px solid rgba(213, 160, 68, 0.18);
+  border-bottom: 1px solid rgba(213, 160, 68, 0.18);
+}
+
+/* Brushed Royal Gold pill CTA */
+.hb-btn-gold {
+  background: linear-gradient(135deg, #E2B765 0%, #D5A044 55%, #B9832B 100%);
+  color: #180407;
+  border-radius: 9999px;
+  box-shadow: 0 8px 26px rgba(213, 160, 68, 0.25), inset 0 1px 0 rgba(243, 230, 210, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.hb-btn-gold:hover {
+  filter: brightness(1.07);
+  box-shadow: 0 10px 32px rgba(213, 160, 68, 0.36), inset 0 1px 0 rgba(243, 230, 210, 0.55);
+}
+
+/* Subtle gold-bordered pill button */
+.hb-btn-outline {
+  background: rgba(24, 4, 7, 0.55);
+  color: #F3E6D2;
+  border: 1px solid rgba(213, 160, 68, 0.46);
+  border-radius: 9999px;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.hb-btn-outline:hover {
+  border-color: #D5A044;
+  background: rgba(87, 11, 25, 0.45);
+  color: #D5A044;
+}
+
+/* Luminous Ruby-to-Gold horizon glow hairline */
+.hb-horizon {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent 0%, rgba(157, 24, 52, 0.55) 22%, rgba(213, 160, 68, 0.8) 50%, rgba(157, 24, 52, 0.55) 78%, transparent 100%);
+}
+
+.hb-divider {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.hb-divider::before,
+.hb-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(157, 24, 52, 0.45), rgba(213, 160, 68, 0.55), transparent);
 }
 
 @keyframes shake {
@@ -76,16 +148,16 @@ body {
   animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Subtle scrollbar matching the 2-color editorial canvas */
 ::-webkit-scrollbar {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--canvas);
+  background: #180407;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(28, 25, 23, 0.18);
+  background: rgba(213, 160, 68, 0.28);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(28, 25, 23, 0.35);
+  background: rgba(157, 24, 52, 0.65);
 }

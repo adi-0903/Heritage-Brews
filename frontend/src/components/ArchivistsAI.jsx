@@ -17,7 +17,7 @@ export default function ArchivistsAI() {
       role: 'model',
       parts: [
         {
-          text: 'Welcome. I am the Estate Sommelier—how may I help you choose a tea or curation today?',
+          text: 'Welcome. I am the Estate Sommelier—how may I help you select a harvest or curation today?',
         },
       ],
     },
@@ -71,7 +71,7 @@ export default function ArchivistsAI() {
           setConfirmation(`${product.name} is currently out of stock.`);
         } else {
           addItem({ ...product, type: 'product', cartKey: `product_${product.id}` });
-          setConfirmation(`Added ${product.name} to your bag.`);
+          setConfirmation(`Added ${product.name} to your selection.`);
         }
         if (confirmTimerRef.current) clearTimeout(confirmTimerRef.current);
         confirmTimerRef.current = setTimeout(() => setConfirmation(null), 4000);
@@ -119,27 +119,27 @@ export default function ArchivistsAI() {
   return (
     <div className="fixed bottom-6 right-6 z-[210] font-body">
       {isOpen ? (
-        <div className="fixed inset-0 z-[220] bg-[#1C1917]/35 flex justify-end">
-          <div className="w-full max-w-lg h-full bg-[#F5F2EB] text-[#1C1917] border-l border-[#1C1917]/15 flex flex-col">
-            <div className="px-6 py-5 border-b border-[#1C1917]/12 flex items-center justify-between">
+        <div className="fixed inset-0 z-[220] bg-[#180407]/82 backdrop-blur-sm flex justify-end">
+          <div className="w-full max-w-lg h-full bg-gradient-to-b from-[#570B19]/65 via-[#180407] to-[#180407] text-[#F3E6D2] border-l border-[#D5A044]/28 flex flex-col">
+            <div className="px-6 py-5 border-b border-[#D5A044]/18 flex items-center justify-between">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#1C1917]/50">
-                  Tea Concierge
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[#D5A044]/75">
+                  Private Concierge
                 </p>
-                <h2 className="font-headline text-2xl font-normal">Estate Sommelier</h2>
+                <h2 className="font-headline text-2xl font-normal text-[#D5A044]">Estate Sommelier</h2>
               </div>
               <button
                 type="button"
                 aria-label="Close Sommelier chat"
                 onClick={() => setIsOpen(false)}
-                className="text-[#1C1917]/60 hover:text-[#1C1917]"
+                className="text-[#D5A044]/75 hover:text-[#D5A044]"
               >
                 <span className="material-symbols-outlined text-xl">close</span>
               </button>
             </div>
 
             {confirmation && (
-              <div className="mx-6 mt-4 bg-[#1C1917] text-[#F5F2EB] px-4 py-2.5 text-xs uppercase tracking-[0.14em]">
+              <div className="mx-6 mt-4 hb-btn-gold px-4 py-2.5 text-xs uppercase tracking-[0.14em] font-semibold">
                 {confirmation}
               </div>
             )}
@@ -153,8 +153,8 @@ export default function ArchivistsAI() {
                   <div
                     className={`max-w-[85%] px-4 py-3 text-sm leading-relaxed ${
                       chat.role === 'user'
-                        ? 'bg-[#1C1917] text-[#F5F2EB]'
-                        : 'border border-[#1C1917]/15 text-[#1C1917]'
+                        ? 'rounded-2xl bg-[#D5A044] text-[#180407] font-medium'
+                        : 'hb-frame text-[#F3E6D2]'
                     }`}
                   >
                     {chat.parts[0].text}
@@ -162,14 +162,14 @@ export default function ArchivistsAI() {
                 </div>
               ))}
               {loading && (
-                <p className="text-xs uppercase tracking-[0.16em] text-[#1C1917]/45">
-                  Responding...
+                <p className="text-xs uppercase tracking-[0.16em] text-[#D5A044]/70">
+                  Consulting archive...
                 </p>
               )}
               <div ref={chatEndRef} />
             </div>
 
-            <div className="p-6 border-t border-[#1C1917]/12 space-y-3">
+            <div className="p-6 border-t border-[#D5A044]/18 space-y-3 bg-[#180407]/92">
               <div className="flex flex-wrap gap-1.5">
                 {SUGGESTIONS.map((s, idx) => (
                   <button
@@ -179,25 +179,25 @@ export default function ArchivistsAI() {
                       setMessage(s);
                       inputRef.current?.focus();
                     }}
-                    className="px-2.5 py-1 border border-[#1C1917]/20 text-[10px] text-[#1C1917]/70 hover:border-[#1C1917]"
+                    className="px-3 py-1 rounded-full border border-[#D5A044]/28 text-[10px] text-[#F3E6D2]/80 hover:border-[#D5A044] hover:text-[#D5A044]"
                   >
                     {s}
                   </button>
                 ))}
               </div>
-              <form onSubmit={handleSend} className="flex gap-2 border border-[#1C1917]/25 px-3 py-1.5">
+              <form onSubmit={handleSend} className="flex gap-2 rounded-full border border-[#D5A044]/35 px-4 py-1.5 bg-[#180407]">
                 <input
                   ref={inputRef}
                   type="text"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Ask the sommelier..."
-                  className="flex-1 bg-transparent border-0 text-sm text-[#1C1917] placeholder-[#1C1917]/40 focus:ring-0 py-1.5"
+                  className="flex-1 bg-transparent border-0 text-sm text-[#F3E6D2] placeholder-[#F3E6D2]/40 focus:ring-0 py-1.5"
                 />
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-4 py-1.5 bg-[#1C1917] text-[#F5F2EB] text-[10px] uppercase tracking-[0.16em]"
+                  className="px-4 py-1.5 hb-btn-gold text-[10px] uppercase tracking-[0.16em] font-semibold"
                 >
                   Send
                 </button>
@@ -210,7 +210,7 @@ export default function ArchivistsAI() {
           type="button"
           aria-label="Consult the Sommelier AI"
           onClick={() => setIsOpen(true)}
-          className="px-5 py-3 bg-[#1C1917] text-[#F5F2EB] text-[11px] uppercase tracking-[0.18em] flex items-center gap-2 hover:opacity-90 transition-opacity"
+          className="px-5 py-3 hb-btn-outline text-[#D5A044] text-[11px] uppercase tracking-[0.18em] flex items-center gap-2 shadow-[0_14px_34px_rgba(8,1,3,0.75)]"
         >
           <span className="material-symbols-outlined text-[18px]">chat_bubble_outline</span>
           <span>Sommelier</span>

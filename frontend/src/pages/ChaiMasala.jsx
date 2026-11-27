@@ -208,14 +208,14 @@ export default function ChaiMasala() {
       spice_levels: intensities,
       tags: calculatedTags,
     });
-    showFeedback(`Added "${cleanName}" to your bag.`, 'success');
+    showFeedback(`Added "${cleanName}" to your selection.`, 'success');
     toggleCart();
   };
 
   if (loadingSpices) {
     return (
-      <div className="min-h-screen bg-[#F5F2EB] flex items-center justify-center">
-        <p className="text-xs uppercase tracking-[0.22em] text-[#1C1917]/55">
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-xs uppercase tracking-[0.22em] text-[#D5A044]/70">
           Loading spice studio...
         </p>
       </div>
@@ -223,13 +223,13 @@ export default function ChaiMasala() {
   }
 
   return (
-    <div className="bg-[#F5F2EB] text-[#1C1917] font-body min-h-screen pt-32 pb-28">
+    <div className="text-[#F3E6D2] font-body min-h-screen pt-32 pb-28">
       <style>{`
         .hb-slider {
           -webkit-appearance: none;
           width: 100%;
           height: 2px;
-          background: rgba(28, 25, 23, 0.2);
+          background: rgba(210, 174, 109, 0.25);
           outline: none;
         }
         .hb-slider::-webkit-slider-thumb {
@@ -237,30 +237,30 @@ export default function ChaiMasala() {
           appearance: none;
           width: 14px;
           height: 14px;
-          background: #1C1917;
+          background: #D5A044;
           border-radius: 9999px;
           cursor: pointer;
         }
       `}</style>
 
       {feedback.message && (
-        <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[400] bg-[#1C1917] text-[#F5F2EB] px-6 py-3 text-xs uppercase tracking-[0.16em]">
+        <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[400] hb-btn-gold px-6 py-3 text-xs uppercase tracking-[0.16em] font-semibold">
           {feedback.message}
         </div>
       )}
 
       <div className="max-w-screen-xl mx-auto px-6 sm:px-10">
         {/* Header */}
-        <header className="pb-14 border-b border-[#1C1917]/15">
-          <p className="text-[11px] uppercase tracking-[0.24em] text-[#1C1917]/50 mb-4">
-            Bespoke Blending Studio
+        <header className="pb-14 border-b border-[#D5A044]/20">
+          <p className="text-[11px] uppercase tracking-[0.26em] text-[#D5A044]/75 mb-4">
+            Aromatic Alchemy · Bespoke Studio
           </p>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <h1 className="font-headline text-5xl sm:text-7xl font-normal tracking-tight leading-none">
-              Chai Masala Builder
+              Chai Masala <span className="italic text-[#D5A044]">Builder</span>
             </h1>
-            <p className="text-sm text-[#1C1917]/65 max-w-md leading-relaxed">
-              Calibrate whole-spice proportions to compose a custom small-batch tin blended to order.
+            <p className="text-sm text-[#F3E6D2]/70 max-w-md leading-relaxed">
+              Calibrate whole-spice proportions to compose a custom small-batch tin blended fresh to order.
             </p>
           </div>
         </header>
@@ -273,18 +273,18 @@ export default function ChaiMasala() {
               {spices.map((spice) => {
                 const level = intensities[spice.name_en] || 0;
                 return (
-                  <div key={spice.id} className="border border-[#1C1917]/15 p-6 space-y-5">
+                  <div key={spice.id} className="hb-frame p-6 space-y-5">
                     <div className="flex justify-between items-baseline">
                       <div>
-                        <span className="text-[10px] tracking-[0.2em] uppercase text-[#1C1917]/50 block mb-1">
+                        <span className="text-[10px] tracking-[0.2em] uppercase text-[#D5A044]/75 block mb-1">
                           {spice.name_en}
                         </span>
-                        <h2 className="font-headline text-2xl font-normal">{spice.name_hi}</h2>
+                        <h2 className="font-headline text-2xl font-normal text-[#F3E6D2]">{spice.name_hi}</h2>
                       </div>
-                      <span className="text-sm tabular-nums text-[#1C1917]">{level}%</span>
+                      <span className="text-sm tabular-nums text-[#D5A044] font-medium">{level}%</span>
                     </div>
 
-                    <p className="text-xs text-[#1C1917]/60 leading-relaxed min-h-[32px]">
+                    <p className="text-xs text-[#F3E6D2]/65 leading-relaxed min-h-[32px]">
                       {spice.description}
                     </p>
 
@@ -305,31 +305,31 @@ export default function ChaiMasala() {
           </div>
 
           {/* Formula Summary */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-28 border border-[#1C1917]/20 p-7 space-y-6">
+          <aside className="lg:col-span-4 lg:sticky lg:top-28 hb-frame p-7 space-y-6">
             <div>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-[#1C1917]/50 block mb-2">
+              <span className="text-[10px] uppercase tracking-[0.2em] text-[#D5A044]/75 block mb-2">
                 Blend Title
               </span>
               <input
                 type="text"
                 value={blendName}
                 onChange={(e) => setBlendName(e.target.value)}
-                className="w-full bg-transparent border-b border-[#1C1917]/25 focus:border-[#1C1917] text-[#1C1917] font-headline text-2xl py-2 outline-none focus:ring-0"
+                className="w-full bg-transparent border-b border-[#D5A044]/35 focus:border-[#D5A044] text-[#F3E6D2] font-headline text-2xl py-2 outline-none focus:ring-0"
                 placeholder="Name your recipe..."
                 id="blend-name-input"
               />
             </div>
 
-            <div className="py-4 border-y border-[#1C1917]/12 space-y-3">
+            <div className="py-4 border-y border-[#D5A044]/16 space-y-3">
               <div className="flex justify-between items-baseline text-xs uppercase tracking-[0.16em]">
-                <span className="text-[#1C1917]/55">Overall Intensity</span>
-                <span className="tabular-nums font-medium">
+                <span className="text-[#F3E6D2]/60">Overall Intensity</span>
+                <span className="tabular-nums font-medium text-[#D5A044]">
                   {calculatedIntensityLabel} · {avgIntensity}%
                 </span>
               </div>
-              <div className="h-[2px] w-full bg-[#1C1917]/15">
+              <div className="h-[2px] w-full bg-[#D5A044]/20">
                 <div
-                  className="h-full bg-[#1C1917] transition-all duration-200"
+                  className="h-full bg-[#D5A044] transition-all duration-200"
                   style={{ width: `${avgIntensity}%` }}
                 />
               </div>
@@ -339,7 +339,7 @@ export default function ChaiMasala() {
               {calculatedTags.map((tag) => (
                 <span
                   key={tag}
-                  className="px-2.5 py-1 border border-[#1C1917]/20 text-[10px] uppercase tracking-[0.16em]"
+                  className="px-2.5 py-1 border border-[#D5A044]/30 text-[#D5A044] text-[10px] uppercase tracking-[0.16em]"
                 >
                   {tag}
                 </span>
@@ -347,13 +347,13 @@ export default function ChaiMasala() {
             </div>
 
             {isAuthenticated && (
-              <label className="flex items-center gap-3 text-xs text-[#1C1917]/75 cursor-pointer select-none pt-1">
+              <label className="flex items-center gap-3 text-xs text-[#F3E6D2]/75 cursor-pointer select-none pt-1">
                 <input
                   type="checkbox"
                   id="public-check"
                   checked={isPublic}
                   onChange={(e) => setIsPublic(e.target.checked)}
-                  className="accent-[#1C1917]"
+                  className="accent-[#D5A044]"
                 />
                 <span>Publish to Community Formulas</span>
               </label>
@@ -363,34 +363,34 @@ export default function ChaiMasala() {
               <button
                 type="button"
                 onClick={handleAcquireCustomBlend}
-                className="w-full py-3.5 bg-[#1C1917] text-[#F5F2EB] text-[11px] uppercase tracking-[0.18em] font-medium hover:opacity-85 transition-opacity"
+                className="w-full py-3.5 hb-btn-gold text-[11px] uppercase tracking-[0.18em] font-semibold"
                 id="acquire-blend-btn"
               >
-                Add Custom Blend · ₹350
+                Acquire Custom Blend · ₹350
               </button>
               <button
                 type="button"
                 onClick={handleSaveRecipe}
                 disabled={isSaving}
-                className="w-full py-3.5 border border-[#1C1917]/30 text-[#1C1917] hover:border-[#1C1917] text-[11px] uppercase tracking-[0.18em] disabled:opacity-40"
+                className="w-full py-3.5 border border-[#D5A044]/40 text-[#D5A044] hover:border-[#D5A044] text-[11px] uppercase tracking-[0.18em] disabled:opacity-40"
                 id="save-recipe-btn"
               >
-                {isSaving ? 'Saving...' : 'Save Recipe'}
+                {isSaving ? 'Inscribing...' : 'Save Formula to Vault'}
               </button>
             </div>
           </aside>
         </div>
 
         {/* Saved & Community Vault */}
-        <section className="pt-20 mt-20 border-t border-[#1C1917]/15">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 border-b border-[#1C1917]/12">
-            <h2 className="font-headline text-3xl font-normal">Saved Formulations</h2>
-            <div className="flex border border-[#1C1917]/20">
+        <section className="pt-20 mt-20 border-t border-[#D5A044]/20">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 border-b border-[#D5A044]/16">
+            <h2 className="font-headline text-3xl font-normal text-[#D5A044]">Sanctuary Formulations</h2>
+            <div className="flex border border-[#D5A044]/30">
               <button
                 type="button"
                 onClick={() => setActiveTab('saved')}
                 className={`px-5 py-2 text-[11px] uppercase tracking-[0.16em] ${
-                  activeTab === 'saved' ? 'bg-[#1C1917] text-[#F5F2EB]' : 'text-[#1C1917]/65'
+                  activeTab === 'saved' ? 'hb-btn-gold font-semibold' : 'text-[#F3E6D2]/70'
                 }`}
               >
                 My Formulas ({savedBlends.length})
@@ -399,7 +399,7 @@ export default function ChaiMasala() {
                 type="button"
                 onClick={() => setActiveTab('community')}
                 className={`px-5 py-2 text-[11px] uppercase tracking-[0.16em] ${
-                  activeTab === 'community' ? 'bg-[#1C1917] text-[#F5F2EB]' : 'text-[#1C1917]/65'
+                  activeTab === 'community' ? 'hb-btn-gold font-semibold' : 'text-[#F3E6D2]/70'
                 }`}
               >
                 Community ({communityBlends.length})
@@ -410,34 +410,34 @@ export default function ChaiMasala() {
           <div className="pt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {activeTab === 'saved' ? (
               !isAuthenticated ? (
-                <div className="col-span-full py-14 text-center border border-[#1C1917]/15 space-y-4">
-                  <p className="text-sm text-[#1C1917]/65">Sign in to access saved blend formulas.</p>
+                <div className="col-span-full py-14 text-center hb-frame space-y-4">
+                  <p className="text-sm text-[#F3E6D2]/70">Sign in to access saved blend formulas.</p>
                   <button
                     type="button"
                     onClick={() => navigate('/login')}
-                    className="px-6 py-2.5 bg-[#1C1917] text-[#F5F2EB] text-[11px] uppercase tracking-[0.18em]"
+                    className="px-6 py-2.5 hb-btn-gold text-[11px] uppercase tracking-[0.18em] font-semibold"
                   >
                     Sign In
                   </button>
                 </div>
               ) : savedBlends.length === 0 ? (
-                <div className="col-span-full py-14 text-center border border-[#1C1917]/15 text-sm text-[#1C1917]/55">
+                <div className="col-span-full py-14 text-center hb-frame text-sm text-[#F3E6D2]/55">
                   No saved recipes yet. Compose one above.
                 </div>
               ) : (
                 savedBlends.map((blend) => (
-                  <div key={blend.id} className="border border-[#1C1917]/15 p-6 flex flex-col justify-between gap-5">
+                  <div key={blend.id} className="hb-frame p-6 flex flex-col justify-between gap-5">
                     <div className="space-y-4">
                       <div className="flex justify-between items-start gap-2">
-                        <h3 className="font-headline text-2xl font-normal">{blend.name}</h3>
-                        <span className="text-[10px] uppercase tracking-[0.16em] border border-[#1C1917]/20 px-2.5 py-0.5">
+                        <h3 className="font-headline text-2xl font-normal text-[#F3E6D2]">{blend.name}</h3>
+                        <span className="text-[10px] uppercase tracking-[0.16em] border border-[#D5A044]/30 text-[#D5A044] px-2.5 py-0.5">
                           {blend.intensity_label}
                         </span>
                       </div>
-                      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#1C1917]/10">
+                      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#D5A044]/14">
                         {Object.entries(blend.spice_levels || {}).map(([spiceName, level]) => (
-                          <div key={spiceName} className="text-[11px] text-[#1C1917]/65 tabular-nums">
-                            <span className="text-[#1C1917] block">{spiceName}</span>
+                          <div key={spiceName} className="text-[11px] text-[#F3E6D2]/68 tabular-nums">
+                            <span className="text-[#D5A044] block">{spiceName}</span>
                             {level}%
                           </div>
                         ))}
@@ -447,7 +447,7 @@ export default function ChaiMasala() {
                       <button
                         type="button"
                         onClick={() => handleLoadRecipe(blend)}
-                        className="flex-1 py-2.5 border border-[#1C1917]/30 hover:bg-[#1C1917] hover:text-[#F5F2EB] text-[10px] uppercase tracking-[0.16em] transition-colors"
+                        className="flex-1 py-2.5 border border-[#D5A044]/40 text-[#D5A044] hover:bg-[#D5A044] hover:text-[#180407] text-[10px] uppercase tracking-[0.16em] transition-colors"
                       >
                         Load Formula
                       </button>
@@ -455,7 +455,7 @@ export default function ChaiMasala() {
                         type="button"
                         aria-label={`Delete ${blend.name}`}
                         onClick={() => handleDeleteBlend(blend.id)}
-                        className="px-3 border border-[#1C1917]/20 text-[#1C1917]/55 hover:text-[#1C1917] hover:border-[#1C1917]"
+                        className="px-3 border border-[#D5A044]/25 text-[#F3E6D2]/60 hover:text-[#D5A044] hover:border-[#D5A044]"
                       >
                         <span className="material-symbols-outlined text-[16px]">delete</span>
                       </button>
@@ -464,26 +464,26 @@ export default function ChaiMasala() {
                 ))
               )
             ) : communityBlends.length === 0 ? (
-              <div className="col-span-full py-14 text-center border border-[#1C1917]/15 text-sm text-[#1C1917]/55">
+              <div className="col-span-full py-14 text-center hb-frame text-sm text-[#F3E6D2]/55">
                 No public recipes available yet.
               </div>
             ) : (
               communityBlends.map((blend) => (
-                <div key={blend.id} className="border border-[#1C1917]/15 p-6 flex flex-col justify-between gap-5">
+                <div key={blend.id} className="hb-frame p-6 flex flex-col justify-between gap-5">
                   <div className="space-y-3">
                     <div className="flex justify-between items-start gap-2">
-                      <h3 className="font-headline text-2xl font-normal">{blend.name}</h3>
-                      <span className="text-[10px] uppercase tracking-[0.16em] border border-[#1C1917]/20 px-2.5 py-0.5">
+                      <h3 className="font-headline text-2xl font-normal text-[#F3E6D2]">{blend.name}</h3>
+                      <span className="text-[10px] uppercase tracking-[0.16em] border border-[#D5A044]/30 text-[#D5A044] px-2.5 py-0.5">
                         {blend.intensity_label}
                       </span>
                     </div>
-                    <p className="text-[11px] uppercase tracking-[0.16em] text-[#1C1917]/45">
+                    <p className="text-[11px] uppercase tracking-[0.16em] text-[#D5A044]/60">
                       By {blend.username}
                     </p>
-                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#1C1917]/10">
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#D5A044]/14">
                       {Object.entries(blend.spice_levels || {}).map(([spiceName, level]) => (
-                        <div key={spiceName} className="text-[11px] text-[#1C1917]/65 tabular-nums">
-                          <span className="text-[#1C1917] block">{spiceName}</span>
+                        <div key={spiceName} className="text-[11px] text-[#F3E6D2]/68 tabular-nums">
+                          <span className="text-[#D5A044] block">{spiceName}</span>
                           {level}%
                         </div>
                       ))}
@@ -492,7 +492,7 @@ export default function ChaiMasala() {
                   <button
                     type="button"
                     onClick={() => handleLoadRecipe(blend)}
-                    className="w-full py-2.5 bg-[#1C1917] text-[#F5F2EB] hover:opacity-85 text-[10px] uppercase tracking-[0.16em]"
+                    className="w-full py-2.5 hb-btn-gold text-[10px] uppercase tracking-[0.16em] font-semibold"
                   >
                     Load Community Formula
                   </button>

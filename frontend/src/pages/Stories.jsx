@@ -84,7 +84,7 @@ export default function Stories() {
           );
         }
       } catch {
-        // Keep excerpt fallback if detail fetch fails
+        // Keep excerpt fallback
       } finally {
         if (activeSlugRef.current === story.slug) {
           setLoadingDetail(false);
@@ -111,7 +111,7 @@ export default function Stories() {
         );
       }
     } catch {
-      // Keep fallback archival stories silently
+      // Keep fallback archival stories
     }
   }, []);
 
@@ -139,21 +139,23 @@ export default function Stories() {
   const gridStories = stories.slice(1);
 
   return (
-    <div className="min-h-screen bg-[#F5F2EB] text-[#1C1917] font-body pt-32 pb-28">
+    <div className="min-h-screen text-[#F3E6D2] font-body pt-32 pb-28">
       <div className="max-w-screen-xl mx-auto px-6 sm:px-10">
         {/* Header */}
-        <header className="pb-14 border-b border-[#1C1917]/15">
-          <p className="text-[11px] uppercase tracking-[0.24em] text-[#1C1917]/50 mb-4">
-            Volume I · Field Notes &amp; Provenance
-          </p>
+        <header className="pb-12">
+          <div className="flex items-center gap-4 text-[11px] uppercase tracking-[0.26em] text-[#D5A044]/85 mb-4">
+            <span>Volume I · Field Notes &amp; Provenance</span>
+            <span className="h-px w-16 bg-gradient-to-r from-[#D5A044]/75 to-transparent" />
+          </div>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <h1 className="font-headline text-5xl sm:text-7xl font-normal tracking-tight leading-none">
-              The Chronicles
+              The <span className="italic text-[#D5A044]">Chronicles</span>
             </h1>
-            <p className="text-sm text-[#1C1917]/65 max-w-md leading-relaxed">
+            <p className="text-sm text-[#F3E6D2]/72 max-w-md leading-relaxed">
               Essays on single-origin terroir, seasonal weather harvests, and slow craft across Indian tea and coffee estates.
             </p>
           </div>
+          <div className="hb-horizon mt-12 opacity-75" />
         </header>
 
         {/* Featured Chronicle */}
@@ -168,12 +170,12 @@ export default function Stories() {
                 openStory(heroStory);
               }
             }}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-10 py-16 border-b border-[#1C1917]/15 items-center cursor-pointer group"
+            className="hb-frame p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center cursor-pointer group mb-14"
           >
-            <div className="lg:col-span-7 aspect-[16/10] overflow-hidden border border-[#1C1917]/12 bg-[#1C1917]/[0.03]">
+            <div className="lg:col-span-7 aspect-[16/10] overflow-hidden rounded-xl border border-[#D5A044]/22">
               <img
                 src={resolveImageSrc(heroStory.cover_image_url, '/images/phoenix_of_assam_story_1775992245612.webp')}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover brightness-[0.92]"
                 alt={heroStory.title}
                 fetchPriority="high"
                 decoding="async"
@@ -181,20 +183,20 @@ export default function Stories() {
             </div>
 
             <div className="lg:col-span-5 space-y-5">
-              <div className="flex items-center gap-4 text-[10px] uppercase tracking-[0.2em] text-[#1C1917]/50">
+              <div className="flex items-center gap-4 text-[10px] uppercase tracking-[0.2em] text-[#D5A044]/80">
                 <span>Featured</span>
                 <span>·</span>
                 <span>{heroStory.category || 'Heritage'}</span>
                 <span>·</span>
                 <span>{heroStory.read_time || heroStory.readTime || 8} min read</span>
               </div>
-              <h2 className="font-headline text-3xl sm:text-4xl font-normal text-[#1C1917] leading-tight group-hover:opacity-75 transition-opacity">
+              <h2 className="font-headline text-3xl sm:text-4xl font-normal text-[#F3E6D2] leading-tight group-hover:text-[#D5A044] transition-colors">
                 {heroStory.title}
               </h2>
-              <p className="text-sm text-[#1C1917]/70 leading-relaxed">
+              <p className="text-sm text-[#F3E6D2]/72 leading-relaxed">
                 {heroStory.excerpt}
               </p>
-              <span className="inline-block text-xs uppercase tracking-[0.18em] underline underline-offset-4 decoration-[#1C1917]/30 group-hover:decoration-[#1C1917]">
+              <span className="inline-block text-xs uppercase tracking-[0.18em] text-[#D5A044] underline underline-offset-4 decoration-[#D5A044]/40 group-hover:decoration-[#D5A044]">
                 Read Essay →
               </span>
             </div>
@@ -202,7 +204,7 @@ export default function Stories() {
         )}
 
         {/* Stories Grid */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-10 py-16 border-b border-[#1C1917]/15">
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-16 border-b border-[#D5A044]/18">
           {gridStories.map((story) => (
             <article
               key={story.id}
@@ -215,26 +217,26 @@ export default function Stories() {
                   openStory(story);
                 }
               }}
-              className="group flex flex-col gap-5 cursor-pointer"
+              className="hb-frame p-5 group flex flex-col gap-5 cursor-pointer"
             >
-              <div className="aspect-[4/3] overflow-hidden border border-[#1C1917]/12 bg-[#1C1917]/[0.03]">
+              <div className="aspect-[4/3] overflow-hidden rounded-xl border border-[#D5A044]/20">
                 <img
                   src={resolveImageSrc(story.cover_image_url, '/images/celestial_steeping_story_1775992260303.webp')}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover brightness-[0.92]"
                   alt={story.title}
                 />
               </div>
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#1C1917]/50">
+                <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#D5A044]/75">
                   <span>{story.category}</span>
                   <span>{story.read_time || story.readTime || 6} min read</span>
                 </div>
-                <h3 className="font-headline text-2xl font-normal text-[#1C1917] group-hover:opacity-70 transition-opacity leading-snug">
+                <h3 className="font-headline text-2xl font-normal text-[#F3E6D2] group-hover:text-[#D5A044] transition-colors leading-snug">
                   {story.title}
                 </h3>
-                <p className="text-sm text-[#1C1917]/65 line-clamp-3 leading-relaxed">
+                <p className="text-sm text-[#F3E6D2]/68 line-clamp-3 leading-relaxed">
                   {story.excerpt}
                 </p>
               </div>
@@ -244,14 +246,14 @@ export default function Stories() {
 
         {/* Dispatch Subscription */}
         <section className="py-16 max-w-2xl mx-auto text-center space-y-6">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-[#1C1917]/50">
+          <p className="text-[11px] uppercase tracking-[0.24em] text-[#D5A044]/80">
             Monthly Dispatch
           </p>
           <h2 className="font-headline text-4xl font-normal">
-            Inscribe Your Correspondence
+            Inscribe Your <span className="italic text-[#D5A044]">Correspondence</span>
           </h2>
-          <p className="text-sm text-[#1C1917]/65 leading-relaxed">
-            Receive harvest journals and invitations to seasonal tasting rooms.
+          <p className="text-sm text-[#F3E6D2]/70 leading-relaxed">
+            Receive harvest journals and invitations to seasonal courtyard tasting rooms.
           </p>
           <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 pt-2">
             <input
@@ -261,18 +263,18 @@ export default function Stories() {
               onChange={(e) => setEmail(e.target.value)}
               aria-label="Email address for dispatches"
               placeholder="Email address"
-              className="flex-1 bg-transparent border border-[#1C1917]/25 px-4 py-3 text-sm text-[#1C1917] placeholder-[#1C1917]/40 focus:border-[#1C1917] focus:ring-0"
+              className="flex-1 rounded-full bg-[#180407]/80 border border-[#D5A044]/35 px-6 py-3 text-sm text-[#F3E6D2] placeholder-[#F3E6D2]/40 focus:border-[#D5A044] focus:ring-0"
             />
             <button
               type="submit"
               disabled={submitting}
-              className="bg-[#1C1917] text-[#F5F2EB] px-8 py-3 text-[11px] uppercase tracking-[0.18em] font-medium hover:opacity-85 disabled:opacity-40"
+              className="hb-btn-gold px-8 py-3 text-[11px] uppercase tracking-[0.18em] font-semibold disabled:opacity-40"
             >
               {submitting ? 'Submitting...' : 'Subscribe'}
             </button>
           </form>
           {newsletterMsg && (
-            <p className={`text-xs ${newsletterMsg.type === 'success' ? 'text-[#1C1917]' : 'text-[#1C1917]/70 underline'}`}>
+            <p className={`text-xs ${newsletterMsg.type === 'success' ? 'text-[#D5A044]' : 'text-[#F3E6D2]/85 underline'}`}>
               {newsletterMsg.text}
             </p>
           )}
@@ -281,10 +283,10 @@ export default function Stories() {
 
       {/* Reader Modal */}
       {selectedStory && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-8 bg-[#1C1917]/40">
-          <div className="relative max-w-3xl w-full bg-[#F5F2EB] border border-[#1C1917]/20 max-h-[88vh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-6 sm:px-8 py-5 border-b border-[#1C1917]/12">
-              <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.2em] text-[#1C1917]/55">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-8 bg-[#180407]/85">
+          <div className="relative max-w-3xl w-full hb-frame max-h-[88vh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-6 sm:px-8 py-5 border-b border-[#D5A044]/18">
+              <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.2em] text-[#D5A044]/75">
                 <span>{selectedStory.category}</span>
                 <span>·</span>
                 <span>{selectedStory.author_name || 'Heritage Editorial'}</span>
@@ -295,31 +297,31 @@ export default function Stories() {
                 type="button"
                 aria-label="Close chronicle"
                 onClick={closeStory}
-                className="text-[#1C1917]/60 hover:text-[#1C1917]"
+                className="text-[#D5A044]/70 hover:text-[#D5A044]"
               >
                 <span className="material-symbols-outlined text-xl">close</span>
               </button>
             </div>
 
             <div className="p-6 sm:p-10 overflow-y-auto space-y-6">
-              <h2 className="font-headline text-3xl sm:text-5xl font-normal leading-tight">
+              <h2 className="font-headline text-3xl sm:text-5xl font-normal leading-tight text-[#F3E6D2]">
                 {selectedStory.title}
               </h2>
               {selectedStory.cover_image_url && (
-                <div className="aspect-[16/9] overflow-hidden border border-[#1C1917]/12 bg-[#1C1917]/[0.03]">
+                <div className="aspect-[16/9] overflow-hidden border border-[#D5A044]/20 bg-[#180407]">
                   <img
                     src={resolveImageSrc(selectedStory.cover_image_url)}
                     alt={selectedStory.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover brightness-[0.94]"
                   />
                 </div>
               )}
               {loadingDetail ? (
-                <p className="text-xs uppercase tracking-[0.18em] text-[#1C1917]/50">
+                <p className="text-xs uppercase tracking-[0.18em] text-[#D5A044]/60">
                   Loading chronicle...
                 </p>
               ) : (
-                <p className="text-base text-[#1C1917]/80 leading-relaxed whitespace-pre-line">
+                <p className="text-base text-[#F3E6D2]/85 leading-relaxed whitespace-pre-line">
                   {selectedStory.body || selectedStory.excerpt}
                 </p>
               )}

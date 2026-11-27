@@ -17,10 +17,10 @@ const CreativeGoogleButton = ({ label = 'Continue with Google', onSuccess, onErr
     <button
       type="button"
       onClick={() => login()}
-      className="flex items-center justify-center gap-3 w-full bg-[#F5F2EB] border border-[#1C1917]/25 hover:border-[#1C1917] py-3.5 px-6 text-[#1C1917] transition-colors"
+      className="flex items-center justify-center gap-3 w-full hb-btn-outline py-3.5 px-6 text-[#F3E6D2]"
     >
       <FcGoogle className="text-lg flex-shrink-0" />
-      <span className="font-body text-[11px] uppercase tracking-[0.18em] font-medium">
+      <span className="font-body text-[11px] uppercase tracking-[0.18em] font-medium text-[#D5A044]">
         {label}
       </span>
     </button>

@@ -113,30 +113,31 @@ export default function Sommelier() {
   };
 
   return (
-    <div className="bg-[#F5F2EB] text-[#1C1917] pt-32 pb-28 min-h-screen font-body">
+    <div className="text-[#F3E6D2] pt-32 pb-28 min-h-screen font-body">
       <ArchivistsAI />
 
       {/* Header */}
-      <header className="max-w-screen-xl mx-auto px-6 sm:px-10 pb-16 border-b border-[#1C1917]/15">
+      <header className="max-w-screen-xl mx-auto px-6 sm:px-10 pb-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-[#1C1917]/50">
-              Curated Masterclass
-            </p>
+            <div className="flex items-center gap-4 text-[11px] uppercase tracking-[0.26em] text-[#D5A044]/85">
+              <span>Curated Masterclass</span>
+              <span className="h-px w-16 bg-gradient-to-r from-[#D5A044]/75 to-transparent" />
+            </div>
             <h1 className="font-headline text-5xl sm:text-7xl font-normal tracking-tight leading-none">
-              The Sommelier&apos;s Curation
+              The Sommelier&apos;s <span className="italic text-[#D5A044]">Curation</span>
             </h1>
-            <p className="text-base text-[#1C1917]/70 max-w-lg leading-relaxed">
-              A complete tasting kit pairing rare estate harvests, handcrafted brass vessels, and tasting notes from our Tea Sommelier.
+            <p className="text-base text-[#F3E6D2]/72 max-w-lg leading-relaxed">
+              Complete tasting kits pairing rare estate harvests, handcrafted brass vessels, and tasting guidance from our Master Sommelier.
             </p>
-            {error && <p className="text-xs text-[#1C1917]/60">{error}</p>}
+            {error && <p className="text-xs text-[#D5A044]/80">{error}</p>}
           </div>
 
           <div className="lg:col-span-5">
-            <div className="aspect-[4/3] w-full overflow-hidden border border-[#1C1917]/12 bg-[#1C1917]/[0.03]">
+            <div className="aspect-[4/3] w-full overflow-hidden hb-frame p-2.5">
               <img
                 alt="Heritage Brews Master Sommelier"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover rounded-xl brightness-[0.92]"
                 src="/images/master_sommelier.webp"
                 fetchPriority="high"
                 decoding="async"
@@ -144,13 +145,14 @@ export default function Sommelier() {
             </div>
           </div>
         </div>
+        <div className="hb-horizon mt-14 opacity-75" />
       </header>
 
       {/* Curation Boxes */}
-      <section className="max-w-screen-xl mx-auto px-6 sm:px-10 py-20 border-b border-[#1C1917]/15">
+      <section className="max-w-screen-xl mx-auto px-6 sm:px-10 py-14 border-b border-[#D5A044]/18">
         {loading ? (
-          <div className="py-20 text-center text-xs uppercase tracking-[0.2em] text-[#1C1917]/55">
-            Loading curations...
+          <div className="py-20 text-center text-xs uppercase tracking-[0.2em] text-[#D5A044]/70">
+            Unsealing curations...
           </div>
         ) : (
           <div className="space-y-16">
@@ -159,11 +161,11 @@ export default function Sommelier() {
               return (
                 <div
                   key={plan.id}
-                  className={`border border-[#1C1917]/15 grid grid-cols-1 lg:grid-cols-12 ${
+                  className={`hb-frame overflow-hidden grid grid-cols-1 lg:grid-cols-12 ${
                     index % 2 === 1 ? 'lg:[&>*:first-child]:order-2' : ''
                   }`}
                 >
-                  <div className="lg:col-span-5 aspect-[4/3] lg:aspect-auto overflow-hidden bg-[#1C1917]/[0.03] border-b lg:border-b-0 lg:border-r border-[#1C1917]/12">
+                  <div className="lg:col-span-5 aspect-[4/3] lg:aspect-auto overflow-hidden bg-[#180407] border-b lg:border-b-0 lg:border-r border-[#D5A044]/18">
                     <img
                       src={resolveImageSrc(plan.image, '/images/heritage_silver_box.webp')}
                       alt={plan.name}
@@ -172,50 +174,50 @@ export default function Sommelier() {
                       onError={(e) => {
                         e.currentTarget.src = '/images/heritage_silver_box.webp';
                       }}
-                      className={`w-full h-full object-cover ${outOfStock ? 'grayscale opacity-45' : ''}`}
+                      className={`w-full h-full object-cover ${outOfStock ? 'grayscale opacity-35' : 'brightness-[0.92]'}`}
                     />
                   </div>
 
                   <div className="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-between gap-8">
                     <div>
                       <div className="flex items-center justify-between gap-4 mb-3">
-                        <span className="text-[10px] uppercase tracking-[0.2em] text-[#1C1917]/50">
+                        <span className="text-[10px] uppercase tracking-[0.2em] text-[#D5A044]/80">
                           {plan.tagline || 'The Masterclass Box'}
                         </span>
                         {plan.badge_text && !outOfStock && (
-                          <span className="px-3 py-1 border border-[#1C1917]/25 text-[10px] uppercase tracking-[0.18em]">
+                          <span className="px-3.5 py-1 rounded-full border border-[#D5A044]/45 bg-[#570B19]/45 text-[#D5A044] text-[10px] uppercase tracking-[0.18em]">
                             {plan.badge_text}
                           </span>
                         )}
                       </div>
 
-                      <h2 className="font-headline text-3xl sm:text-5xl font-normal text-[#1C1917] mb-8">
+                      <h2 className="font-headline text-3xl sm:text-5xl font-normal text-[#F3E6D2] mb-8">
                         {plan.name}
                       </h2>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 border-t border-[#1C1917]/10 pt-6">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 border-t border-[#D5A044]/16 pt-6">
                         {plan.features?.map((feature, i) => (
-                          <p key={i} className="text-sm text-[#1C1917]/75 flex items-start gap-2.5">
-                            <span className="text-[#1C1917]/40">—</span>
+                          <p key={i} className="text-sm text-[#F3E6D2]/80 flex items-start gap-2.5">
+                            <span className="text-[#D5A044]/75">—</span>
                             <span>{feature}</span>
                           </p>
                         ))}
                       </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-6 border-t border-[#1C1917]/12">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-6 border-t border-[#D5A044]/18">
                       <div>
                         {activeMembership && activeMembership.discount_percentage ? (
                           <div className="flex items-baseline gap-3">
-                            <span className="font-headline text-4xl tabular-nums">
+                            <span className="font-headline text-4xl text-[#D5A044] tabular-nums">
                               ₹{calculateLineagePrice(plan.price).toLocaleString('en-IN')}
                             </span>
-                            <span className="text-xs line-through text-[#1C1917]/40 tabular-nums">
+                            <span className="text-xs line-through text-[#F3E6D2]/40 tabular-nums">
                               ₹{Number(plan.price).toLocaleString('en-IN')}
                             </span>
                           </div>
                         ) : (
-                          <span className="font-headline text-4xl tabular-nums">
+                          <span className="font-headline text-4xl text-[#D5A044] tabular-nums">
                             ₹{Number(plan.price).toLocaleString('en-IN')}
                           </span>
                         )}
@@ -225,13 +227,13 @@ export default function Sommelier() {
                         type="button"
                         onClick={() => handleAcquire(plan)}
                         disabled={outOfStock}
-                        className={`px-8 py-4 text-[11px] uppercase tracking-[0.18em] font-medium transition-colors ${
+                        className={`px-8 py-4 text-[11px] uppercase tracking-[0.18em] font-semibold transition-opacity ${
                           outOfStock
-                            ? 'border border-[#1C1917]/15 text-[#1C1917]/35 cursor-not-allowed'
-                            : 'bg-[#1C1917] text-[#F5F2EB] hover:opacity-85'
+                            ? 'rounded-full border border-[#D5A044]/15 text-[#F3E6D2]/35 cursor-not-allowed'
+                            : 'hb-btn-gold'
                         }`}
                       >
-                        {outOfStock ? 'Sold Out' : 'Add Masterclass'}
+                        {outOfStock ? 'Sold Out' : 'Acquire Masterclass'}
                       </button>
                     </div>
                   </div>
@@ -242,26 +244,23 @@ export default function Sommelier() {
         )}
       </section>
 
-      {/* Unboxing Overview (Typography-led, zero image clutter) */}
+      {/* Unboxing Ritual */}
       <section className="max-w-screen-xl mx-auto px-6 sm:px-10 pt-20">
-        <p className="text-[11px] uppercase tracking-[0.22em] text-[#1C1917]/50 mb-3">Inside Every Box</p>
-        <h2 className="font-headline text-4xl font-normal mb-12">The Unboxing Ritual</h2>
+        <p className="text-[11px] uppercase tracking-[0.22em] text-[#D5A044]/75 mb-3">Inside Every Box</p>
+        <h2 className="font-headline text-4xl font-normal mb-12">
+          The Unboxing <span className="italic text-[#D5A044]">Ritual</span>
+        </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 border-t border-[#1C1917]/12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
-            ['01', 'Vacuum-Sealed Harvests', 'Loose-leaf single-estate flushes packed directly at origin to preserve alpine aromatics.'],
-            ['02', "The Sommelier's Notes", 'Steeping temperature, water ratios, and origin annotations printed on archival cotton stock.'],
-            ['03', 'Brass & Earth Vessel', 'Functional handcrafted brass spoons or canisters designed to age naturally with everyday use.'],
-          ].map(([num, title, desc], idx) => (
-            <div
-              key={num}
-              className={`py-8 md:px-8 first:md:pl-0 last:md:pr-0 ${
-                idx < 2 ? 'md:border-r md:border-[#1C1917]/12' : ''
-              }`}
-            >
-              <span className="text-[11px] tracking-[0.2em] text-[#1C1917]/45 block mb-4 tabular-nums">{num}</span>
-              <h3 className="font-headline text-2xl font-normal mb-2">{title}</h3>
-              <p className="text-sm text-[#1C1917]/65 leading-relaxed">{desc}</p>
+            ['I', 'Vacuum-Sealed Harvests', 'Loose-leaf single-estate flushes packed directly at origin to preserve alpine aromatics.'],
+            ['II', "The Sommelier's Notes", 'Steeping temperature, water ratios, and origin annotations printed on archival cotton stock.'],
+            ['III', 'Brass & Earth Vessel', 'Functional handcrafted brass spoons or canisters designed to age naturally with everyday use.'],
+          ].map(([num, title, desc]) => (
+            <div key={num} className="hb-frame p-8">
+              <span className="font-headline italic text-xl text-[#D5A044] block mb-4">{num}.</span>
+              <h3 className="font-headline text-2xl font-normal text-[#F3E6D2] mb-2">{title}</h3>
+              <p className="text-sm text-[#F3E6D2]/70 leading-relaxed">{desc}</p>
             </div>
           ))}
         </div>

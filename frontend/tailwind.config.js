@@ -10,21 +10,18 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: "#F5F2EB",
-        ink: "#1C1917",
-        background: "#F5F2EB",
-        surface: "#F5F2EB",
-        primary: "#1C1917",
-        secondary: "#1C1917",
-        "on-background": "#1C1917",
-        "on-surface": "#1C1917",
-        "on-primary": "#F5F2EB",
-      },
-      borderRadius: {
-        DEFAULT: "0px",
-        lg: "0px",
-        xl: "0px",
-        full: "9999px",
+        velvet: "#180407",
+        garnet: "#570B19",
+        ruby: "#9D1834",
+        gold: "#D5A044",
+        champagne: "#F3E6D2",
+        background: "#180407",
+        surface: "#180407",
+        primary: "#D5A044",
+        secondary: "#F3E6D2",
+        "on-background": "#F3E6D2",
+        "on-surface": "#F3E6D2",
+        "on-primary": "#180407",
       },
       fontFamily: {
         headline: ["Cormorant Garamond", "Georgia", "serif"],
