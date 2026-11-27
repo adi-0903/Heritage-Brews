@@ -206,56 +206,62 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Curated Ledger & Visit the Sanctum */}
+      {/* Curated Ledger Folio & Visit the Sanctum */}
       <section className="max-w-screen-xl mx-auto px-6 sm:px-10 py-14 pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Signature Ledger Card */}
-          <div className="lg:col-span-7 hb-frame p-8 sm:p-10 flex flex-col justify-between space-y-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D5A044]/18 pb-5">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.22em] text-[#D5A044]/80 mb-2">
-                  Signature Selection
-                </p>
-                <h2 className="font-headline text-3xl sm:text-4xl font-normal tracking-tight">
-                  From the <span className="italic text-[#D5A044]">Royal Ledger</span>
-                </h2>
+          {/* Bound Menu Book Preview Folio */}
+          <div className="lg:col-span-7 rounded-[24px] p-2 bg-gradient-to-br from-[#570B19]/70 via-[#180407] to-[#570B19]/50 border border-[#D5A044]/38 shadow-[0_24px_65px_rgba(6,1,2,0.75)]">
+            <div className="h-full rounded-[18px] border border-[#D5A044]/22 bg-[#180407]/95 p-7 sm:p-10 flex flex-col justify-between space-y-8 relative overflow-hidden">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D5A044]/20 pb-5">
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.26em] text-[#D5A044]/80 mb-2">
+                    Chapter I · Royal Menu Book
+                  </p>
+                  <h2 className="font-headline text-3xl sm:text-4xl font-normal tracking-tight">
+                    From the <span className="italic text-[#D5A044]">House Folio</span>
+                  </h2>
+                </div>
+                <Link
+                  to="/menu"
+                  className="hb-btn-outline px-5 py-2 text-[11px] uppercase tracking-[0.16em] self-start sm:self-auto"
+                >
+                  Open Menu Book →
+                </Link>
               </div>
-              <Link
-                to="/menu"
-                className="text-xs tracking-[0.08em] text-[#D5A044] hover:underline underline-offset-4"
-              >
-                Full Menu →
-              </Link>
-            </div>
 
-            <div className="divide-y divide-[#D5A044]/14">
-              {FEATURED_OFFERINGS.map((item) => (
-                <div key={item.name} className="py-4 flex items-baseline justify-between gap-6">
-                  <div>
-                    <h3 className="font-headline text-2xl font-normal text-[#F3E6D2]">
-                      {item.name}
-                    </h3>
+              <div className="space-y-4">
+                {FEATURED_OFFERINGS.map((item) => (
+                  <div key={item.name} className="pb-3 border-b border-[#D5A044]/12 last:border-b-0">
+                    <div className="flex items-baseline gap-2.5">
+                      <h3 className="font-headline text-2xl font-normal text-[#F3E6D2]">
+                        {item.name}
+                      </h3>
+                      <span
+                        aria-hidden="true"
+                        className="flex-1 border-b border-dotted border-[#D5A044]/35 min-w-[20px] translate-y-[-4px]"
+                      />
+                      <span className="font-headline text-xl text-[#D5A044] tabular-nums flex-shrink-0 font-medium">
+                        {item.price}
+                      </span>
+                    </div>
                     <p className="text-[#F3E6D2]/60 mt-0.5 italic font-headline text-base">
                       {item.note}
                     </p>
                   </div>
-                  <span className="font-body text-base text-[#D5A044] tabular-nums flex-shrink-0 font-semibold">
-                    {item.price}
-                  </span>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
 
-            <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#D5A044]/18">
-              <p className="text-xs text-[#F3E6D2]/65">
-                Evening Archive tasting flights seated daily by reservation.
-              </p>
-              <Link
-                to="/reservation"
-                className="hb-btn-outline px-6 py-2.5 text-xs font-medium tracking-[0.06em]"
-              >
-                Reserve Tasting →
-              </Link>
+              <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#D5A044]/18">
+                <p className="text-xs text-[#F3E6D2]/65 italic font-headline text-sm">
+                  Evening Archive tasting flights seated daily by reservation.
+                </p>
+                <Link
+                  to="/reservation"
+                  className="text-xs uppercase tracking-[0.16em] text-[#D5A044] hover:underline underline-offset-4"
+                >
+                  Reserve Tasting →
+                </Link>
+              </div>
             </div>
           </div>
 
